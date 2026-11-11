@@ -1,6 +1,6 @@
 # 求职快填 · Job Application Copilot
 
-[English](README.en.md) · [验证流程](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml) · [架构](docs/ARCHITECTURE.md) · [测试记录](docs/TEST_REPORT.zh-CN.md)
+**简体中文** · [English](README.en.md) · [v1.8.0 发布页](https://github.com/Z-FLY-FADED/job-application-copilot/releases/tag/v1.8.0) · [验证流程](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml) · [架构](docs/ARCHITECTURE.md) · [测试记录](docs/TEST_REPORT.zh-CN.md)
 
 使用保存在本机的资料，识别招聘申请表中的字段，预览对应关系，再填写个人信息、教育、实习、项目、奖项与在校职务。支持撤销、已有内容保护，以及已适配平台的独立提交检查。
 
@@ -13,9 +13,11 @@
 - 保留Moka、博西双语、MoSeeker和AAC/ATSX控件适配，以及原生输入框、单选组、日期格式、同源iframe和开放Shadow DOM支持。
 - 加入可复现测试、GitHub Actions和资料检查。公共示例与测试全部使用虚构资料。
 
-## 构建与安装插件
+## 安装插件
 
-需要Node.js 22或更新版本、npm；开发测试还需要Playwright Chromium。
+可从 [v1.8.0 发布页](https://github.com/Z-FLY-FADED/job-application-copilot/releases/tag/v1.8.0) 下载并解压 `jobfill-extension-1.8.0.zip`，直接按下列步骤加载。
+
+如需从源码构建，准备 Node.js 22 或更新版本及 npm。运行浏览器测试还需要 Playwright Chromium。
 
 ```sh
 git clone https://github.com/Z-FLY-FADED/job-application-copilot.git
@@ -25,7 +27,7 @@ npm run build
 ```
 
 1. 在Edge打开 `edge://extensions`，或在Chrome打开 `chrome://extensions`。
-2. 开启开发人员模式，加载已解压扩展，选择 **`dist/extension`**。
+2. 开启开发人员模式，加载已解压扩展。下载发布包时选择解压后包含 `manifest.json` 的目录。从源码构建时选择 **`dist/extension`**。
 3. 点击插件的「编辑资料」，自行填写或导入本机JSON备份，再保存。
 4. 在招聘申请表按「识别当前页面 → 核对匹配 → 填入」操作。
 5. 页面新增了经历或联动字段时，继续核对新预览并填写；提交前检查实际网页。

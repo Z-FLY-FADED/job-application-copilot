@@ -1,6 +1,6 @@
 # Job Application Copilot · 求职快填
 
-[简体中文](README.md) · [Verification workflow](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml) · [Architecture](docs/ARCHITECTURE.md) · [Test report](docs/TEST_REPORT.zh-CN.md)
+[简体中文](README.md) · **English** · [v1.8.0 release](https://github.com/Z-FLY-FADED/job-application-copilot/releases/tag/v1.8.0) · [Verification workflow](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml) · [Architecture](docs/ARCHITECTURE.md) · [Test report](docs/TEST_REPORT.zh-CN.md)
 
 A browser extension that maps locally stored profiles to job application fields. Preview the mappings, fill personal information and education, internship, project, award and campus-role records, then review the website. It supports undo, existing-value protection and separate submission checks for supported entry points.
 
@@ -15,9 +15,11 @@ This release restructures the existing implementation while preserving behavior:
 - Retain Moka, bilingual BSH, MoSeeker and AAC/ATSX adapters, native controls, named radio groups, date conversion, same-origin frames and open Shadow DOM.
 - Add reproducible tests, GitHub Actions and repository privacy checks. All public fixtures are fictional.
 
-## Build and install
+## Install the extension
 
-Requires Node.js 22 or newer and npm. Browser tests additionally require Playwright Chromium.
+Download and extract `jobfill-extension-1.8.0.zip` from the [v1.8.0 release](https://github.com/Z-FLY-FADED/job-application-copilot/releases/tag/v1.8.0), then follow the loading steps below.
+
+To build from source, install Node.js 22 or newer and npm. Browser tests also require Playwright Chromium.
 
 ```sh
 git clone https://github.com/Z-FLY-FADED/job-application-copilot.git
@@ -27,7 +29,7 @@ npm run build
 ```
 
 1. Open `edge://extensions` or `chrome://extensions`.
-2. Enable Developer mode and load **`dist/extension`** as an unpacked extension.
+2. Enable Developer mode and load the unpacked extension. For the release ZIP, select the extracted folder containing `manifest.json`. For a source build, select **`dist/extension`**.
 3. Open the profile editor, enter your data or import a local JSON backup, and save.
 4. On an application form, select **识别当前页面** (scan), review the mappings, then **填入** (fill).
 5. Review newly created fields after dynamic updates and inspect the website before submitting.
