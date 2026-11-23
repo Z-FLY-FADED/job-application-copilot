@@ -1,5 +1,6 @@
 import { norm, radios, eligible, labelText } from './dom.js';
 import { isRichText } from './types.js';
+import { isPhone, isPhoneValue } from './validation.js';
 
 function formattedDate(el,value){
   const formats=['YYYY-MM-DD','YYYY/MM/DD','YYYY.MM.DD','YYYYMMDD','DD/MM/YYYY','MM/DD/YYYY','DD-MM-YYYY','MM-DD-YYYY','YYYY年MM月DD日','YYYY-MM','YYYY/MM','YYYY.MM','MM/YYYY','YYYYMM','YYYY年MM月','YYYY'];
@@ -36,7 +37,8 @@ function adapted(el,value) {
   if(el.maxLength>0 && value.length>el.maxLength) throw new Error('内容超过字段长度限制');
   if(el.minLength>0 && value.length<el.minLength) throw new Error('内容少于字段最小长度');
   const probe=el.cloneNode(true);probe.value=value;
-  if(!probe.checkValidity()||['date','month','datetime-local','number','email'].includes(el.type)&&probe.value!==value)throw new Error('资料不符合网页的格式、范围或步长要求');
+  const deferredPhonePattern=isPhone(el)&&isPhoneValue(value)&&probe.validity.patternMismatch&&!probe.validity.tooLong&&!probe.validity.tooShort;
+  if(!probe.checkValidity()&&!deferredPhonePattern||['date','month','datetime-local','number','email'].includes(el.type)&&probe.value!==value)throw new Error('资料不符合网页的格式、范围或步长要求');
   return value;
 }
 

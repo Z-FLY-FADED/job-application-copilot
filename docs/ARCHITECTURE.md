@@ -44,3 +44,9 @@ Both versions run the same behavior suites. Six form types, UI files, manifest a
 通用层新增types.js（控件类型/值读取）与combobox.js（关联菜单选择/撤销）。DOM扫描可识别富文本、框架标签、表格/定义列表和结构化经历路径；匹配层扩展标签清洗与别名，保持歧义和联系人排除。已有专用平台适配继续优先接管其表单。
 
 The generic core adds control type/value helpers and linked-combobox selection/undo. DOM metadata supports editing hosts, framework/table/definition labels and indexed record paths. Matching adds label cleanup and aliases while retaining ambiguity/contact exclusions. Existing dedicated adapters retain priority on their supported forms.
+
+## 1.10.0 session and feedback
+
+最外层session.js统一管理活动填写/停止，阻止并发填写或扫描。通用与专用适配器检查同一个会话标志；Moka完成已开始日期组后停止。feedback.js管理成功边框，validation.js仅在电话字段允许格式等价。types.js的选中值与搜索状态分别读取。必填统计只覆盖明确标注且已识别的字段。
+
+The outer session wrapper owns cancellation and mutual exclusion. Adapters share the same operation flag; started Moka dates complete before stopping. Feedback marks verified fields, while format equivalence is limited to phone controls. Selected values and search state are read separately. Required counts cover explicitly marked, recognized fields only.

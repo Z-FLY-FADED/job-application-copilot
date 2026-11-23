@@ -1,3 +1,4 @@
+import { markWritten, clearWritten } from '../core/feedback.js';
 (() => {
   if(!globalThis.__jobFill || globalThis.__jobFill.mokaVersion==='1.4.0')return;
   const fallback=globalThis.__jobFill;
@@ -167,10 +168,11 @@
     tasks.sort((a,b)=>((a.f.d.kind==='split-date'?(a.f.d.datePart==='year'?0:2):1))-((b.f.d.kind==='split-date'?(b.f.d.datePart==='year'?0:2):1)));
     for(const task of tasks){
       const {f,wanted}=task;
+      if(request.operation?.cancelled){const started=changes.some(c=>c.f.d.kind==='split-date'&&c.f.d.row===f.d.row);if(!(f.d.kind==='split-date'&&started))continue;}
       try{
         if(location.href!==url||!valid(f.el)||identity(f.el)!==f.identity)throw new Error('页面已变化，请重新识别');
         const before=f.original;if(value(f.el)===wanted&&before===wanted)continue;
-        await write(f,wanted);changes.push({f,before,after:value(f.el)});filled++;
+        await write(f,wanted);changes.push({f,before,after:value(f.el)});markWritten(f.el);filled++;
       }catch(e){if(value(f.el)!==f.original)changes.push({f,before:f.original,after:value(f.el)});skipped.push(`${f.d.label}：${e.message}`);}
     }
     for(const {f,wanted} of tasks)if(f.d.kind==='split-date'&&normalize(value(f.el))!==normalize(wanted))skipped.push(`${f.d.label}：日期被网页联动修改，请检查`);
@@ -186,7 +188,7 @@
           const clear=f.el.closest('label')?.querySelector('[aria-label="清空"],[aria-label="Clear"],[class*="clear-icon"],[class*="clearIcon"]');
           if(!clear)throw new Error('此自定义控件没有清空按钮');clear.click();await until(()=>!value(f.el));
         }else await write(f,before);
-        restored++;
+        restored++;clearWritten(f.el);
       }catch{skipped++;}
     }
     history=[];return {restored,skipped};

@@ -1,3 +1,4 @@
+import { withFillSession } from './session.js';
 (() => {
  if(!globalThis.__jobFill||globalThis.__jobFill.submissionVersion==='1.6.0')return;
  const fallback=globalThis.__jobFill;
@@ -57,3 +58,4 @@
  }
  globalThis.__jobFill={...fallback,checkSubmission,submit,submissionVersion:'1.6.0'};
 })();
+globalThis.__jobFill=withFillSession(globalThis.__jobFill);

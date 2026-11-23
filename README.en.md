@@ -6,18 +6,19 @@ A browser extension that maps locally stored profiles to job application fields.
 
 The repository retains the original **职投台** web workspace for job organization, resume summaries, application queues and exports. The web workspace and extension use separate browser storage; profiles are not automatically shared. The application UI remains Chinese.
 
-## Version 1.9.0 — Broader recognition
+## Version 1.10.0 — Source-informed improvements
 
-- Recognize contenteditable/plaintext-only editors and single-choice ARIA comboboxes with an explicitly associated listbox, including asynchronous search suggestions.
-- Add MUI/Vuetify, table and definition-list labels, data attributes, structured identifiers, numbered/required prompts, additional Chinese/English aliases and camelCase/snake_case fields.
-- Resolve repeated records from explicit zero-based array paths and English section numbering; skip conflicting record identities and duplicate choices.
-- Retain the modular build, UI workflow, JSON format, permissions and existing Moka/BSH/MoSeeker/AAC adapters. All public fixtures are fictional.
+- Read committed values separately from React Select search text; support dynamic portal menus, non-searchable controls and undo of clearable selections.
+- Verify formatted phone inputs by unchanged digits/plus semantics and browser validity; do not relax verification for other identifiers.
+- Stop an active fill while retaining completed values. Started Moka composite dates finish before stopping.
+- Show a green outline after success and clear it after manual edits/undo. Preview explicit required and invalid-field metadata.
+- Retain the 1.9.0 recognition features, existing profile format and permissions.
 
-Custom comboboxes require a linked listbox and a unique real option. Unlinked custom menus, multiselect, tree and calendar popups still need specific adapters. Editors receive plain text; undo protects original formatting and subsequent user changes.
+Reviewed React Select, Inputmask, Folio and philform: [sources and implementation mapping](docs/OPEN_SOURCE-v1.10.0.zh-CN.md). Third-party components are development-only test fixtures; no cloud/model services were added to the extension.
 
 ## Install the extension
 
-For 1.9.0, download `jobfill-extension` from a successful [workflow run](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml), or build from source below. The 1.8.0 release link above is retained for older downloads and does not include the new recognition features.
+For 1.10.0, download `jobfill-extension` from a successful [workflow run](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml), or build from source below. The 1.8.0 release link above is retained for older downloads and does not include the new recognition features.
 
 To build from source, install Node.js 22 or newer and npm. Browser tests also require Playwright Chromium.
 
@@ -40,7 +41,7 @@ For an existing installation, export a backup, copy the new build over the **ori
 npm run package
 ```
 
-Produces `releases/jobfill-extension-1.9.0.zip` and a SHA-256 file. The ZIP contains only the extension, with no personal profiles, browser state or development dependencies. A successful GitHub Actions run also provides a `jobfill-extension` artifact.
+Produces `releases/jobfill-extension-1.10.0.zip` and a SHA-256 file. The ZIP contains only the extension, with no personal profiles, browser state or development dependencies. A successful GitHub Actions run also provides a `jobfill-extension` artifact.
 
 ## Original web workspace
 
@@ -54,9 +55,9 @@ npx playwright install chromium
 npm run verify
 ```
 
-`verify` builds the extension, runs eight suites and checks repository candidates for private data. All 131 checks passed locally: the existing 115 regressions plus 16 expanded-recognition checks. They cover real MV3 APIs, local forms and the original web workspace in isolated browsers.
+`verify` builds the extension, runs nine suites and checks repository candidates for private data. All 151 local checks passed, including 32 real extension/API/UI checks and 18 real-component and cancellation checks, plus the platform/recognition regressions.
 
-See the [current report](docs/TEST_REPORT.zh-CN.md) and [historical 1.8.0 equivalence report](docs/TEST_REPORT-v1.8.0.zh-CN.md). These results do not establish acceptance by every live recruiting system. Verify account state, server-side persistence and final receipt on the actual website.
+Integration fixtures pin React/React DOM 19.3.1, React Select 5.10.2 and Inputmask 5.0.10. See the [current report](docs/TEST_REPORT.zh-CN.md) and historical [1.8.0](docs/TEST_REPORT-v1.8.0.zh-CN.md)/[1.9.0](docs/TEST_REPORT-v1.9.0.zh-CN.md) reports. Tests use fictional data and isolated local forms/components; they do not establish live website persistence or application acceptance.
 
 | Command | Purpose |
 | --- | --- |
@@ -65,6 +66,7 @@ See the [current report](docs/TEST_REPORT.zh-CN.md) and [historical 1.8.0 equiva
 | `npm run test:web` | Test the original web workspace |
 | `npm run check:privacy` | Check private paths, identity-number patterns and credentials |
 | `npm run package` | Build and package the extension |
+| `npm run report` | Generate a report from the latest local test output |
 
 Test output is written to the ignored `artifacts/` directory. `JOBFILL_BROWSER` can select a test Chromium executable; `JOBFILL_EXTENSION_DIR` can select another build. Legacy baseline/equivalence scripts are retained for the 1.8.0 migration and do not assert equality of this release’s new behavior.
 

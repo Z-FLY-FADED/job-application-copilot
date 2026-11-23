@@ -17,7 +17,7 @@ const suites = [
   ['formats', 'verify-formats.cjs', 'format-test-results.json'],
   ['web', 'verify-web.cjs', 'web-test-results.json']
 ];
-if(!baseline)suites.push(['recognition','verify-recognition.cjs','recognition-test-results.json']);
+if(!baseline)suites.push(['recognition','verify-recognition.cjs','recognition-test-results.json'],['components','verify-components.cjs','component-test-results.json']);
 const run = ([name, file, result]) => new Promise(resolve => {
   const child = spawn(process.execPath, [path.join(root, 'tests', file)], {
     cwd: root, env: { ...process.env, JOBFILL_EXTENSION_DIR: extension, JOBFILL_ARTIFACTS: artifacts }, stdio: ['ignore', 'pipe', 'pipe']

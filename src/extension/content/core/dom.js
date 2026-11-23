@@ -11,7 +11,7 @@ function labelText(el) {
 }
 const visible=el=>!!el?.isConnected && !!el.getClientRects().length && el.ownerDocument.defaultView.getComputedStyle(el).visibility==='visible';
 function eligible(el) {
-  if(!visible(el) || el.matches(':disabled') || el.closest('[inert],[aria-hidden=true],[aria-disabled=true]') || el.getAttribute('aria-readonly')==='true') return false;
+  if(!visible(el) || el.matches(':disabled') || el.closest('[inert],[aria-hidden=true],[aria-disabled=true]') || el.getAttribute('aria-readonly')==='true'&&!isCombo(el)) return false;
   if(el.readOnly && !isCombo(el)) return false;
   if(el.parentElement?.closest('[role=combobox]'))return false;
   if(el.parentElement?.isContentEditable)return false;

@@ -5,10 +5,11 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const summary=JSON.parse(await fs.readFile(path.join(root,'artifacts/current/summary.json'),'utf8'));
 const extended=summary.suites.find(s=>s.suite==='recognition');assert(extended?.checks.length);assert.equal(summary.extensionVersion,JSON.parse(await fs.readFile(path.join(root,'package.json'))).version);
-const names={native:'真实扩展/原生表单',moka:'Moka',bsh:'博西双语',moseeker:'MoSeeker',aac:'AAC/ATSX与提交',formats:'日期与通用格式',web:'原网页助手',recognition:'新增广泛识别'};
-const report=`# ${summary.extensionVersion} 扩大识别范围测试
+const components=summary.suites.find(s=>s.suite==='components');assert(components?.checks.length);
+const names={native:'真实扩展/API/界面',moka:'Moka',bsh:'博西双语',moseeker:'MoSeeker',aac:'AAC/ATSX与提交',formats:'日期与通用格式',web:'原网页助手',recognition:'广泛识别回归',components:'真实组件与停止流程'};
+const report=`# ${summary.extensionVersion} 开源调研后功能补全测试
 
-日期：2026-11-23。${summary.total}/${summary.total}项本地行为检查通过，包含原有115项回归和新增${extended.checks.length}项检查。环境：Windows、Chromium ${extended.browser}、独立浏览器配置、本机HTTP页面；所有资料为虚构资料。
+日期：2026-11-23。${summary.total}/${summary.total}项本地检查通过，包含32项真实插件/API/界面检查、${components.checks.length}项真实组件与停止检查，以及原有平台、通用格式和识别回归。环境：Windows、Chromium ${extended.browser}、独立浏览器配置、本机HTTP页面；所有资料为虚构资料。
 
 | 套件 | 通过数 |
 | --- | --- |
@@ -16,13 +17,17 @@ ${summary.suites.map(s=>'| '+names[s.suite]+' | '+s.checks.length+' / '+s.checks
 
 ## 新增检查
 
-${extended.checks.map(s=>'- '+s+'。').join('\n')}
+${components.checks.map(s=>'- '+s+'。').join('\n')}
+
+实际插件预览另验证匹配/必填统计、停止按钮及停止后状态恢复。既有广泛识别套件的${extended.checks.length}项也全部通过。
 
 ## 范围与方法
 
-原有30项真实MV3扩展/API检查继续通过。新套件加载完整五脚本链，自动扫描并通过真实资料匹配函数选择条目，再填写实际DOM；验证真实选项点击、输入事件、已填保护、撤销和无提交。字段清洗覆盖编号、必填、Your/Please提示及中英文别名。结构覆盖MUI/Vuetify标签、表格、定义列表、data属性、camelCase/snake_case和明确的数组路径。
+真实MV3扩展/API/界面检查扩展到32项。组件套件使用React/React DOM ${components.libraries.react}、React Select ${components.libraries['react-select']}和Inputmask ${components.libraries.inputmask}实际运行，加载完整五脚本链，验证独立已选值、动态portal菜单、电话格式、真实选项点击、撤销和停止。第三方组件是测试依赖，不在可安装扩展中。
 
 保留原有资料结构、界面流程及专用平台适配；未改写个人资料。关联下拉只消费自身aria-controls/aria-owns指向的唯一listbox中的真实选项，缺失或重复时跳过；搜索词本身不算完成选择。富文本按纯文字写入，撤销检查内容和格式是否被用户修改。
+
+新增成功填写边框、手动修改/撤销清除边框、电话字段格式等价与网页validity核验，以及停止会话。Moka停止时完成已开始的复合日期组；其他后续字段保持原状。明确的必填/无效状态用于预览提示，不替代提交条件检查。
 
 ## 限制
 
@@ -30,10 +35,10 @@ ${extended.checks.map(s=>'- '+s+'。').join('\n')}
 
 截图与逐项结果保存在Git忽略的artifacts/current；公开仓库只包含虚构表单与测试代码。[1.8.0历史记录](TEST_REPORT-v1.8.0.zh-CN.md)保留供查阅，不将旧版等价结论套用于新增行为。
 
-技术依据：[W3C combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)、[MDN contenteditable](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/contenteditable)。
+调研来源、实际阅读blob与功能对应见[本版开源调研](OPEN_SOURCE-v1.10.0.zh-CN.md)。历史验证另见[1.9.0记录](TEST_REPORT-v1.9.0.zh-CN.md)。
 
 ## English
 
-All ${summary.total} local checks passed, including the existing 115 regressions and ${extended.checks.length} new recognition checks. Added editing hosts, linked single-choice ARIA comboboxes, asynchronous real suggestions, framework/table/definition labels, field metadata and indexed records. Fixtures are fictional. Dedicated platform adapters retain priority; these local results do not establish complete support or server-side acceptance on additional live recruiting platforms.
+All ${summary.total} local checks passed, including 32 real extension/API/UI checks and ${components.checks.length} real-component/cancellation checks. React Select and Inputmask run as pinned development-only integration fixtures. Verified selected-value handling, dynamic menus, phone masks, feedback and stopping/undo. Fixtures are fictional; dedicated adapters retain priority. These results do not establish complete support or server-side acceptance on every live recruiting platform.
 `;
 await fs.writeFile(path.join(root,'docs/TEST_REPORT.zh-CN.md'),report);console.log('Wrote current recognition report.');

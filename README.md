@@ -6,18 +6,19 @@
 
 本仓库同时保留原有「职投台」网页助手，用于岗位整理、简历画像、投递队列和记录导出。网页助手与浏览器插件分别保存资料，不会自动互相导入。界面保持中文。
 
-## 1.9.0：扩大通用识别范围
+## 1.10.0：开源调研后的功能补全
 
-- 新增contenteditable/plaintext-only富文本、有关联listbox的ARIA单选下拉，以及可搜索combobox的真实建议选择。
-- 扩展MUI、Vuetify、表格、定义列表、data标签和字段标识识别；支持编号、必填提示、更多中英文别名及camelCase/snake_case。
-- 明确的数组字段路径和英文编号可区分多段教育/项目等经历；冲突的分组与重复选项不猜填。
-- 保留模块化构建、原有界面流程、JSON格式、权限和Moka/博西双语/MoSeeker/AAC适配。公共示例与测试均为虚构资料。
+- React Select式组合框可读取独立选中值，支持动态关联菜单、portal、不可搜索模式与可清空控件的撤销。
+- 电话输入允许保持号码不变的格式化显示，并核对网页校验；不会将号码变化或普通编号变化视为成功。
+- 新增“停止填写”，保留已完成内容并阻止后续字段；已开始的Moka复合日期完成后停止。
+- 成功填写显示绿色边框，手动修改/成功撤销后清除；预览增加已匹配、已标明必填待补和网页无效状态。
+- 保留1.9.0的富文本、多语言/布局/字段标识与多段经历识别，权限和个人资料格式不变。
 
-通用下拉要求控件与菜单明确关联，并存在唯一真实选项；未声明关联的自绘菜单、多选、树或日历弹窗仍需专用适配。富文本按纯文字写入，撤销保护已有格式与用户后续修改。
+调研了React Select、Inputmask、Folio、philform，见[来源、快照和实现对应](docs/OPEN_SOURCE-v1.10.0.zh-CN.md)。真实组件仅作为开发测试依赖，插件运行不调用其云端服务。
 
 ## 安装插件
 
-1.9.0可从成功的[自动构建](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml)下载 `jobfill-extension`，或按下列命令构建。上方1.8.0发布链接保留作旧版下载，不包含本版新增能力。
+1.10.0可从成功的[自动构建](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml)下载 `jobfill-extension`，或按下列命令构建。上方1.8.0发布链接保留作旧版下载，不包含本版新增能力。
 
 如需从源码构建，准备 Node.js 22 或更新版本及 npm。运行浏览器测试还需要 Playwright Chromium。
 
@@ -40,7 +41,7 @@ npm run build
 npm run package
 ```
 
-生成 `releases/jobfill-extension-1.9.0.zip` 和SHA-256文件。压缩包只含可安装扩展，不包含个人资料、浏览器状态或开发依赖。成功的GitHub Actions运行也提供 `jobfill-extension` 构建产物。
+生成 `releases/jobfill-extension-1.10.0.zip` 和SHA-256文件。压缩包只含可安装扩展，不包含个人资料、浏览器状态或开发依赖。成功的GitHub Actions运行也提供 `jobfill-extension` 构建产物。
 
 ## 原网页助手
 
@@ -54,9 +55,9 @@ npx playwright install chromium
 npm run verify
 ```
 
-`verify`会构建扩展、运行7组行为检查，再检查待入库文件。115项行为检查覆盖真实MV3加载、activeTab、chrome.storage、chrome.scripting、通用与平台表单控件，以及原网页助手。它们在独立浏览器和本机HTTP表单运行，不使用个人浏览器配置。
+`verify`会构建扩展、运行9组检查，再检查待入库文件。151项本地检查覆盖32项真实插件/API/界面流程、原有平台与识别回归，以及18项真实组件和停止流程检查。测试使用独立浏览器与虚构资料。
 
-本次本机还对比1.7.0与1.8.0：两版均通过同一套115项行为检查，另有12项等价检查。详见[测试记录](docs/TEST_REPORT.zh-CN.md)。这不代表所有招聘系统已通过实站验收；后台保存、登录、验证码与最终受理状态仍须在实际网页核实。
+组件测试使用React/React DOM 19.3.1、React Select 5.10.2和Inputmask 5.0.10。结果见[本版记录](docs/TEST_REPORT.zh-CN.md)，历史验证见[1.8.0](docs/TEST_REPORT-v1.8.0.zh-CN.md)和[1.9.0](docs/TEST_REPORT-v1.9.0.zh-CN.md)。本地组件/表单验证不代表所有招聘平台的后台保存或最终受理。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -65,6 +66,7 @@ npm run verify
 | `npm run test:web` | 只测原网页助手 |
 | `npm run check:privacy` | 检查待入库文件中的私人目录、证件号码和凭证特征 |
 | `npm run package` | 构建并打包扩展 |
+| `npm run report` | 根据最新本地测试结果生成报告 |
 
 测试产物在Git忽略的 `artifacts/`。可设置 `JOBFILL_BROWSER` 指向测试版Chromium，或用 `JOBFILL_EXTENSION_DIR` 指向其他构建目录。旧基线/等价脚本保留作1.8.0历史迁移验证，不用于证明本版新增行为与旧版相同。
 

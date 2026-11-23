@@ -1,7 +1,7 @@
 import { CONTENT_SCRIPTS } from '../shared/config.js';
 import {loadProfile,entries,suggest} from '../shared/schema.js';
 const $=id=>document.getElementById(id);
-let tabId, snapshot, all=[], mappings=[], busy=false,submission=null;
+let tabId, snapshot, all=[], mappings=[], busy=false,submission=null,filling=false;
 const message=(value,error=false)=>{$('status').textContent=value;$('status').classList.toggle('error',error);};
 function buttons() {
   $('scan').disabled=busy; $('fill').disabled=busy||!snapshot||!document.querySelector('#fields select[data-id] option:checked[value]:not([value=""])');
@@ -10,7 +10,9 @@ function buttons() {
   $('prepare').disabled=busy||!snapshot?.canPrepare;
   $('check-submit').disabled=busy;
   $('submit-current').disabled=busy||!submission?.ready;
+  $('stop').disabled=!filling;
 }
+function updateSummary(){if(!snapshot)return;const choices=[...document.querySelectorAll('#fields select[data-id]')];const matched=choices.filter(s=>s.value).length,required=snapshot.fields.filter(f=>f.required&&!f.filled).length,invalid=snapshot.fields.filter(f=>f.invalid&&f.filled).length;$('scan-summary').textContent=`识别 ${snapshot.fields.length} 项 · 已匹配 ${matched} 项 · 已标明必填待补 ${required} 项${invalid?` · 网页提示无效 ${invalid} 项`:''}`;}
 async function run(action) {if(busy)return;busy=true;buttons();try{await action();}catch(e){message(friendly(e),true);}finally{busy=false;buttons();}}
 function friendly(e) {const text=String(e.message||e);return /Cannot access|Cannot read|Missing host|extensions gallery|chrome:\/\/|edge:\/\/|Frame with ID|No tab with id/i.test(text)?'无法访问此页面。请切换到招聘网站的申请表，再点击插件；本地文件需在扩展详情开启“允许访问文件网址”。':text;}
 async function engine(method,payload) {
@@ -28,17 +30,17 @@ function render(saved) {
   snapshot.fields.forEach((field,i)=>{
     const card=document.createElement('div');card.className='field';
     const title=document.createElement('strong');title.textContent=field.label;
-    const note=document.createElement('div');note.className='muted';note.textContent=[field.context,field.filled?'已有内容 · 默认保留':'空白字段',field.type==='select-one'?'原生下拉框':['custom-select','aria-combobox'].includes(field.kind)?'自定义下拉':field.kind==='rich-text'?'富文本':field.kind==='split-date'?'拆分年月':field.kind==='ongoing'?'至今状态':''].filter(Boolean).join(' · ');
+    const note=document.createElement('div');note.className='muted';note.textContent=[field.context,field.required?'必填':'',field.invalid&&field.filled?'网页提示无效':'',field.filled?'已有内容 · 默认保留':'空白字段',field.type==='select-one'?'原生下拉框':['custom-select','aria-combobox'].includes(field.kind)?'自定义下拉':field.kind==='rich-text'?'富文本':field.kind==='split-date'?'拆分年月':field.kind==='ongoing'?'至今状态':''].filter(Boolean).join(' · ');
     const select=document.createElement('select');select.dataset.id=field.id;select.setAttribute('aria-label',`${field.label} 对应的资料`);
     select.add(new Option('— 不填写 / 手动选择对应资料 —',''));
     for(const entry of all.filter(e=>e.value.trim())) select.add(new Option(entry.label,entry.key));
     const remembered=saved?.find(([key])=>key===field.key);
     select.value=remembered?remembered[1]:(duplicates.has(guesses[i])?'':guesses[i]);
     const preview=document.createElement('div');preview.className='preview';
-    const update=()=>{preview.textContent=all.find(e=>e.key===select.value)?.value||'未匹配，可从上方选择资料';buttons();};
+    const update=()=>{preview.textContent=all.find(e=>e.key===select.value)?.value||'未匹配，可从上方选择资料';buttons();updateSummary();};
     select.addEventListener('change',update);update();card.append(title,note,select,preview);$('fields').append(card);
   });
-  $('scan-summary').textContent=`识别到 ${snapshot.fields.length} 个可填写字段，请核对对应资料`;
+  updateSummary();
 }
 async function scan() {
   snapshot=null;submission=null; $('fields').replaceChildren();$('scan-summary').textContent='';
@@ -77,7 +79,8 @@ $('fill').onclick=()=>run(async()=>{
   const pairs=[...document.querySelectorAll('#fields select')].map(select=>[snapshot.fields.find(f=>f.id===select.dataset.id),select.value]);
   const items=pairs.filter(([,key])=>key).map(([field,key])=>({id:field.id,key:field.key,value:all.find(e=>e.key===key)?.value||''}));
   message('正在选择网页控件并核对结果，请保持页面打开…');
-  const result=await engine('fill',{scanId:snapshot.scanId,overwrite:$('overwrite').checked,items});
+  let result;filling=true;buttons();
+  try{result=await engine('fill',{scanId:snapshot.scanId,overwrite:$('overwrite').checked,items});}finally{filling=false;buttons();}
   snapshot.canUndo=result.canUndo;
   let storageError='';
   if($('remember').checked) {
@@ -89,8 +92,9 @@ $('fill').onclick=()=>run(async()=>{
   }
   const fresh=await engine('scan');snapshot=fresh;
   const chosen=pairs.map(([f,key])=>[f.key,key]);render(chosen);
-  message(`已填入 ${result.filled} 项。请在网页中检查结果。${result.newFields?'\n网页新增或重建了表单控件，预览已更新，请继续核对。':''}${result.skipped.length?'\n未填入 '+result.skipped.length+' 项：\n'+result.skipped.slice(0,8).join('\n'):''}${storageError}`);
+  message(`${result.cancelled?'已停止。':''}已填入 ${result.filled} 项。请在网页中检查结果。${result.newFields?'\n网页新增或重建了表单控件，预览已更新，请继续核对。':''}${result.skipped.length?'\n未填入 '+result.skipped.length+' 项：\n'+result.skipped.slice(0,8).join('\n'):''}${storageError}`);
 });
+$('stop').onclick=async()=>{try{$('stop').disabled=true;const result=await engine('cancel');message(result.requested?'正在停止，将保留已经填写的内容…':'当前没有正在进行的填写');}catch(e){message(friendly(e),true);}};
 $('undo').onclick=()=>run(async()=>{
   const result=await engine('undo');await scan();
   message(`已恢复 ${result.restored} 项。${result.skipped?`另有 ${result.skipped} 项已变化或控件不支持清空，请在网页手动检查。`:''}`);

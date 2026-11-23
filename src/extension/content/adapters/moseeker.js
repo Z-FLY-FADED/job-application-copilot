@@ -1,3 +1,4 @@
+import { markWritten, clearWritten } from '../core/feedback.js';
 (() => {
   if(!globalThis.__jobFill||globalThis.__jobFill.moseekerVersion==='1.5.0')return;
   const fallback=globalThis.__jobFill;
@@ -126,8 +127,9 @@
     }
     tasks.sort((a,b)=>(a.f.d.kind==='ongoing'?1:0)-(b.f.d.kind==='ongoing'?1:0));
     for(const {f,wanted} of tasks){try{
+      if(request.operation?.cancelled)break;
       if(location.href!==url||!valid(f.el)||identity(f.el)!==f.key||read(f.el)!==f.original)throw new Error('页面已变化，请重新识别');
-      if(read(f.el)===wanted)continue;await write(f,wanted);filled++;
+      if(read(f.el)===wanted)continue;await write(f,wanted);markWritten(f.el);filled++;
     }catch(e){skipped.push(`${f.d.label}：${e.message}`);}
     finally{if(read(f.el)!==f.original)changes.push({f,before:f.original,after:read(f.el)});}}
     if(changes.length){history=changes;historyUrl=location.href;}return {filled,skipped,canUndo:history.length>0};
@@ -138,7 +140,7 @@
       if(location.href!==historyUrl||!valid(f.el)||identity(f.el)!==f.key||read(f.el)!==after)throw new Error('字段已变化');
       if(!before&&['custom-select','month-picker','city-picker','autocomplete'].includes(f.d.kind)){
         const clear=[...f.d.row.querySelectorAll('.el-icon-circle-close,.el-icon-close')].find(visible);if(!clear)throw new Error('没有清空按钮，请手动恢复');clear.click();await until(()=>!read(f.el));
-      }else await write(f,before);restored++;
+      }else await write(f,before);restored++;clearWritten(f.el);
     }catch{skipped++;}history=[];return {restored,skipped};
   }
   async function prepare(counts){

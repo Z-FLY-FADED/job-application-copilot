@@ -1,3 +1,4 @@
+import { markWritten, clearWritten } from '../core/feedback.js';
 (() => {
  if(!globalThis.__jobFill||globalThis.__jobFill.aacVersion==='1.6.0')return;
  const fallback=globalThis.__jobFill,S='[class*="createFormSection__"]';
@@ -69,15 +70,15 @@
  }
  async function fill(request){
   if(!supported())return fallback.fill(request);if(request.scanId!==token||location.href!==url)throw new Error('页面已变化，请重新识别');const skipped=[],changes=[];let filled=0;
-  for(const item of request.items.slice(0,300)){const f=nodes.get(item.id);try{
+  for(const item of request.items.slice(0,300)){if(request.operation?.cancelled)break;const f=nodes.get(item.id);try{
    if(!f||item.key!==f.key||!valid(f)||identity(f)!==f.key)throw new Error('字段已变化');if(typeof item.value!=='string'||!item.value.trim())continue;
-   if(read(f)!==f.original)throw new Error('预览后用户已修改');if(!request.overwrite&&f.original)throw new Error('保留已有内容');const wanted=target(f,item.value);if(read(f)===wanted)continue;await write(f,wanted);filled++;
+   if(read(f)!==f.original)throw new Error('预览后用户已修改');if(!request.overwrite&&f.original)throw new Error('保留已有内容');const wanted=target(f,item.value);if(read(f)===wanted)continue;await write(f,wanted);markWritten(f.el);filled++;
   }catch(e){skipped.push(`${f?.d.label||'字段'}：${e.message}`);}finally{if(f&&read(f)!==f.original)changes.push({f,before:f.original,after:read(f)});}}
   if(changes.length){history=changes;historyUrl=location.href;}return {filled,skipped,canUndo:history.length>0};
  }
  async function undo(){if(!supported())return fallback.undo();let restored=0,skipped=0;for(const c of [...history].reverse())try{
   if(location.href!==historyUrl||!valid(c.f)||identity(c.f)!==c.f.key||read(c.f)!==c.after)throw new Error('已变化');
-  if(!c.before&&['range','select'].includes(c.f.d.kind))throw new Error('此控件需手动清空');await write(c.f,c.before);restored++;
+  if(!c.before&&['range','select'].includes(c.f.d.kind))throw new Error('此控件需手动清空');await write(c.f,c.before);restored++;clearWritten(c.f.el);
  }catch{skipped++;}history=[];return {restored,skipped};}
  async function prepare(counts){if(!supported())return fallback.prepare(counts);let added=0;
   for(const [key,name] of Object.entries({education:'教育经历',experience:'实习经历',projects:'项目经历',awards:'获奖'})){

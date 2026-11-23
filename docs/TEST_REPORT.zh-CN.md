@@ -1,42 +1,49 @@
-# 1.9.0 扩大识别范围测试
+# 1.10.0 开源调研后功能补全测试
 
-日期：2026-11-23。131/131项本地行为检查通过，包含原有115项回归和新增16项检查。环境：Windows、Chromium 148.0.7778.96、独立浏览器配置、本机HTTP页面；所有资料为虚构资料。
+日期：2026-11-23。151/151项本地检查通过，包含32项真实插件/API/界面检查、18项真实组件与停止检查，以及原有平台、通用格式和识别回归。环境：Windows、Chromium 148.0.7778.96、独立浏览器配置、本机HTTP页面；所有资料为虚构资料。
 
 | 套件 | 通过数 |
 | --- | --- |
-| 真实扩展/原生表单 | 30 / 30 |
+| 真实扩展/API/界面 | 32 / 32 |
 | Moka | 15 / 15 |
 | 博西双语 | 12 / 12 |
 | MoSeeker | 14 / 14 |
 | AAC/ATSX与提交 | 16 / 16 |
 | 日期与通用格式 | 25 / 25 |
 | 原网页助手 | 3 / 3 |
-| 新增广泛识别 | 16 / 16 |
+| 广泛识别回归 | 16 / 16 |
+| 真实组件与停止流程 | 18 / 18 |
 
 ## 新增检查
 
-- 编号/必填/Your提示、中英别名、MUI/Vuetify、表格和定义列表自动识别并填写。
-- data字段标签、camelCase/snake_case标识和search输入自动匹配。
-- 零基数组字段名和英文经历编号正确匹配多段教育与项目。
-- 冲突的经历索引和分组不自动猜填。
-- 上级联系人字段不误填本人邮箱。
-- contenteditable和plaintext-only富文本识别、多行填写及事件发送。
-- 富文本默认保留已有内容，显式覆盖后撤销恢复原格式。
-- 富文本资料按纯文字写入，不执行HTML。
-- 富文本撤销保留用户后续格式修改。
-- ARIA关联下拉点击真实唯一选项，支持中英映射并隔离其他菜单。
-- ARIA控件通过自身清空按钮撤销。
-- 异步可搜索combobox须点击真实建议后才算完成。
-- 没有真实搜索建议时恢复原值，不把搜索词计为成功。
-- 重复选项或缺少关联菜单时跳过，不使用全页同名选项。
-- 组合控件内嵌搜索框不重复识别。
-- 隐藏/禁用/不可编辑/提交伪装控件排除，填写不触发提交或勾选协议。
+- 真实React Select可搜索与不可搜索控件识别，支持aria-readonly选择模式。
+- 真实React Select动态关联portal菜单、独立选中值和空搜索框正确核验。
+- 成功提示标记位于可见组合控件外框。
+- 已选值独立于搜索框时仍默认保留。
+- 真实可清空React Select通过键盘清除撤销并移除标记。
+- 真实不可搜索React Select通过键盘展开并匹配中英文选项。
+- 已有React Select显式覆盖后可恢复原选择。
+- 预览后的组合控件搜索编辑受保护。
+- 真实Inputmask电话格式化保留原号码，并通过网页pattern校验。
+- 手动修改清除填写标记，撤销不覆盖新号码。
+- 格式未被网页接受的电话不计成功且不标记。
+- 电话格式等价规则不扩大到普通编号。
+- 原生/ARIA必填与网页无效状态识别。
+- 停止填写保留已填项并停止后续字段，阻止并发扫描/重复填写。
+- 停止后的填写可撤销，下一次填写正常恢复。
+- 真实组件流程不提交申请且不勾选协议。
+- Moka停止时完成已开始的复合日期，后续项目字段保持空白。
+- 专用AAC适配同样响应停止，不继续填后续字段。
+
+实际插件预览另验证匹配/必填统计、停止按钮及停止后状态恢复。既有广泛识别套件的16项也全部通过。
 
 ## 范围与方法
 
-原有30项真实MV3扩展/API检查继续通过。新套件加载完整五脚本链，自动扫描并通过真实资料匹配函数选择条目，再填写实际DOM；验证真实选项点击、输入事件、已填保护、撤销和无提交。字段清洗覆盖编号、必填、Your/Please提示及中英文别名。结构覆盖MUI/Vuetify标签、表格、定义列表、data属性、camelCase/snake_case和明确的数组路径。
+真实MV3扩展/API/界面检查扩展到32项。组件套件使用React/React DOM 19.3.1、React Select 5.10.2和Inputmask 5.0.10实际运行，加载完整五脚本链，验证独立已选值、动态portal菜单、电话格式、真实选项点击、撤销和停止。第三方组件是测试依赖，不在可安装扩展中。
 
 保留原有资料结构、界面流程及专用平台适配；未改写个人资料。关联下拉只消费自身aria-controls/aria-owns指向的唯一listbox中的真实选项，缺失或重复时跳过；搜索词本身不算完成选择。富文本按纯文字写入，撤销检查内容和格式是否被用户修改。
+
+新增成功填写边框、手动修改/撤销清除边框、电话字段格式等价与网页validity核验，以及停止会话。Moka停止时完成已开始的复合日期组；其他后续字段保持原状。明确的必填/无效状态用于预览提示，不替代提交条件检查。
 
 ## 限制
 
@@ -44,8 +51,8 @@
 
 截图与逐项结果保存在Git忽略的artifacts/current；公开仓库只包含虚构表单与测试代码。[1.8.0历史记录](TEST_REPORT-v1.8.0.zh-CN.md)保留供查阅，不将旧版等价结论套用于新增行为。
 
-技术依据：[W3C combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)、[MDN contenteditable](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/contenteditable)。
+调研来源、实际阅读blob与功能对应见[本版开源调研](OPEN_SOURCE-v1.10.0.zh-CN.md)。历史验证另见[1.9.0记录](TEST_REPORT-v1.9.0.zh-CN.md)。
 
 ## English
 
-All 131 local checks passed, including the existing 115 regressions and 16 new recognition checks. Added editing hosts, linked single-choice ARIA comboboxes, asynchronous real suggestions, framework/table/definition labels, field metadata and indexed records. Fixtures are fictional. Dedicated platform adapters retain priority; these local results do not establish complete support or server-side acceptance on additional live recruiting platforms.
+All 151 local checks passed, including 32 real extension/API/UI checks and 18 real-component/cancellation checks. React Select and Inputmask run as pinned development-only integration fixtures. Verified selected-value handling, dynamic menus, phone masks, feedback and stopping/undo. Fixtures are fictional; dedicated adapters retain priority. These results do not establish complete support or server-side acceptance on every live recruiting platform.
