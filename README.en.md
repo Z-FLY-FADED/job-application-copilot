@@ -6,18 +6,18 @@ A browser extension that maps locally stored profiles to job application fields.
 
 The repository retains the original **职投台** web workspace for job organization, resume summaries, application queues and exports. The web workspace and extension use separate browser storage; profiles are not automatically shared. The application UI remains Chinese.
 
-## Version 1.8.0
+## Version 1.9.0 — Broader recognition
 
-This release restructures the existing implementation while preserving behavior:
+- Recognize contenteditable/plaintext-only editors and single-choice ARIA comboboxes with an explicitly associated listbox, including asynchronous search suggestions.
+- Add MUI/Vuetify, table and definition-list labels, data attributes, structured identifiers, numbered/required prompts, additional Chinese/English aliases and camelCase/snake_case fields.
+- Resolve repeated records from explicit zero-based array paths and English section numbering; skip conflicting record identities and duplicate choices.
+- Retain the modular build, UI workflow, JSON format, permissions and existing Moka/BSH/MoSeeker/AAC adapters. All public fixtures are fictional.
 
-- Separate DOM utilities, controls, fill/undo state, profile data, semantic matching, adapters and UI modules.
-- Build the MV3 extension locally with esbuild; retain its UI, JSON format, permissions and workflow.
-- Retain Moka, bilingual BSH, MoSeeker and AAC/ATSX adapters, native controls, named radio groups, date conversion, same-origin frames and open Shadow DOM.
-- Add reproducible tests, GitHub Actions and repository privacy checks. All public fixtures are fictional.
+Custom comboboxes require a linked listbox and a unique real option. Unlinked custom menus, multiselect, tree and calendar popups still need specific adapters. Editors receive plain text; undo protects original formatting and subsequent user changes.
 
 ## Install the extension
 
-Download and extract `jobfill-extension-1.8.0.zip` from the [v1.8.0 release](https://github.com/Z-FLY-FADED/job-application-copilot/releases/tag/v1.8.0), then follow the loading steps below.
+For 1.9.0, download `jobfill-extension` from a successful [workflow run](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml), or build from source below. The 1.8.0 release link above is retained for older downloads and does not include the new recognition features.
 
 To build from source, install Node.js 22 or newer and npm. Browser tests also require Playwright Chromium.
 
@@ -40,7 +40,7 @@ For an existing installation, export a backup, copy the new build over the **ori
 npm run package
 ```
 
-Produces `releases/jobfill-extension-1.8.0.zip` and a SHA-256 file. The ZIP contains only the extension, with no personal profiles, browser state or development dependencies. A successful GitHub Actions run also provides a `jobfill-extension` artifact.
+Produces `releases/jobfill-extension-1.9.0.zip` and a SHA-256 file. The ZIP contains only the extension, with no personal profiles, browser state or development dependencies. A successful GitHub Actions run also provides a `jobfill-extension` artifact.
 
 ## Original web workspace
 
@@ -54,9 +54,9 @@ npx playwright install chromium
 npm run verify
 ```
 
-`verify` builds the extension, runs seven behavior suites, then checks repository candidates for private data. The 115 checks cover a real MV3 installation, activeTab, chrome.storage, chrome.scripting, native and reconstructed platform forms, and the original web workspace. Tests run in isolated browsers with local HTTP pages, not your regular browser profile.
+`verify` builds the extension, runs eight suites and checks repository candidates for private data. All 131 checks passed locally: the existing 115 regressions plus 16 expanded-recognition checks. They cover real MV3 APIs, local forms and the original web workspace in isolated browsers.
 
-The local migration ran the same 115 checks against the archived 1.7.0 build and 1.8.0, followed by 12 equivalence checks. See the [test report](docs/TEST_REPORT.zh-CN.md). These results do not establish acceptance by every live recruiting system. Account state, server-side persistence, verification challenges and final receipt must be checked on the actual website.
+See the [current report](docs/TEST_REPORT.zh-CN.md) and [historical 1.8.0 equivalence report](docs/TEST_REPORT-v1.8.0.zh-CN.md). These results do not establish acceptance by every live recruiting system. Verify account state, server-side persistence and final receipt on the actual website.
 
 | Command | Purpose |
 | --- | --- |
@@ -65,10 +65,8 @@ The local migration ran the same 115 checks against the archived 1.7.0 build and
 | `npm run test:web` | Test the original web workspace |
 | `npm run check:privacy` | Check private paths, identity-number patterns and credentials |
 | `npm run package` | Build and package the extension |
-| `npm run test:baseline` | Run behavior checks against a local 1.7.0 archive |
-| `npm run test:equivalence` | Compare scans, matching, UI and interfaces after both runs |
 
-Test output is written to the ignored `artifacts/` directory. `JOBFILL_BROWSER` can select a test Chromium executable; `JOBFILL_EXTENSION_DIR` can select another build. The private baseline archive is not distributed, so baseline tests are optional local migration checks, not a public CI requirement.
+Test output is written to the ignored `artifacts/` directory. `JOBFILL_BROWSER` can select a test Chromium executable; `JOBFILL_EXTENSION_DIR` can select another build. Legacy baseline/equivalence scripts are retained for the 1.8.0 migration and do not assert equality of this release’s new behavior.
 
 ## Layout
 

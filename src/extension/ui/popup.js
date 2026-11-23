@@ -28,7 +28,7 @@ function render(saved) {
   snapshot.fields.forEach((field,i)=>{
     const card=document.createElement('div');card.className='field';
     const title=document.createElement('strong');title.textContent=field.label;
-    const note=document.createElement('div');note.className='muted';note.textContent=[field.context,field.filled?'已有内容 · 默认保留':'空白字段',field.type==='select-one'?'原生下拉框':field.kind==='custom-select'?'自定义下拉':field.kind==='split-date'?'拆分年月':field.kind==='ongoing'?'至今状态':''].filter(Boolean).join(' · ');
+    const note=document.createElement('div');note.className='muted';note.textContent=[field.context,field.filled?'已有内容 · 默认保留':'空白字段',field.type==='select-one'?'原生下拉框':['custom-select','aria-combobox'].includes(field.kind)?'自定义下拉':field.kind==='rich-text'?'富文本':field.kind==='split-date'?'拆分年月':field.kind==='ongoing'?'至今状态':''].filter(Boolean).join(' · ');
     const select=document.createElement('select');select.dataset.id=field.id;select.setAttribute('aria-label',`${field.label} 对应的资料`);
     select.add(new Option('— 不填写 / 手动选择对应资料 —',''));
     for(const entry of all.filter(e=>e.value.trim())) select.add(new Option(entry.label,entry.key));

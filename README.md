@@ -6,16 +6,18 @@
 
 本仓库同时保留原有「职投台」网页助手，用于岗位整理、简历画像、投递队列和记录导出。网页助手与浏览器插件分别保存资料，不会自动互相导入。界面保持中文。
 
-## 1.8.0：保持行为的模块化重构
+## 1.9.0：扩大通用识别范围
 
-- 将DOM扫描、控件填写、资料结构、语义匹配、平台适配和界面拆为独立模块。
-- 使用esbuild在本机构建MV3扩展，保持原有界面、JSON格式、权限与使用顺序。
-- 保留Moka、博西双语、MoSeeker和AAC/ATSX控件适配，以及原生输入框、单选组、日期格式、同源iframe和开放Shadow DOM支持。
-- 加入可复现测试、GitHub Actions和资料检查。公共示例与测试全部使用虚构资料。
+- 新增contenteditable/plaintext-only富文本、有关联listbox的ARIA单选下拉，以及可搜索combobox的真实建议选择。
+- 扩展MUI、Vuetify、表格、定义列表、data标签和字段标识识别；支持编号、必填提示、更多中英文别名及camelCase/snake_case。
+- 明确的数组字段路径和英文编号可区分多段教育/项目等经历；冲突的分组与重复选项不猜填。
+- 保留模块化构建、原有界面流程、JSON格式、权限和Moka/博西双语/MoSeeker/AAC适配。公共示例与测试均为虚构资料。
+
+通用下拉要求控件与菜单明确关联，并存在唯一真实选项；未声明关联的自绘菜单、多选、树或日历弹窗仍需专用适配。富文本按纯文字写入，撤销保护已有格式与用户后续修改。
 
 ## 安装插件
 
-可从 [v1.8.0 发布页](https://github.com/Z-FLY-FADED/job-application-copilot/releases/tag/v1.8.0) 下载并解压 `jobfill-extension-1.8.0.zip`，直接按下列步骤加载。
+1.9.0可从成功的[自动构建](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml)下载 `jobfill-extension`，或按下列命令构建。上方1.8.0发布链接保留作旧版下载，不包含本版新增能力。
 
 如需从源码构建，准备 Node.js 22 或更新版本及 npm。运行浏览器测试还需要 Playwright Chromium。
 
@@ -38,7 +40,7 @@ npm run build
 npm run package
 ```
 
-生成 `releases/jobfill-extension-1.8.0.zip` 和SHA-256文件。压缩包只含可安装扩展，不包含个人资料、浏览器状态或开发依赖。成功的GitHub Actions运行也提供 `jobfill-extension` 构建产物。
+生成 `releases/jobfill-extension-1.9.0.zip` 和SHA-256文件。压缩包只含可安装扩展，不包含个人资料、浏览器状态或开发依赖。成功的GitHub Actions运行也提供 `jobfill-extension` 构建产物。
 
 ## 原网页助手
 
@@ -63,10 +65,8 @@ npm run verify
 | `npm run test:web` | 只测原网页助手 |
 | `npm run check:privacy` | 检查待入库文件中的私人目录、证件号码和凭证特征 |
 | `npm run package` | 构建并打包扩展 |
-| `npm run test:baseline` | 有本机1.7.0归档时，运行同一套行为测试 |
-| `npm run test:equivalence` | 两版测试后，比较扫描、匹配、界面与资料接口 |
 
-测试产物在Git忽略的 `artifacts/`。可设置 `JOBFILL_BROWSER` 指向测试版Chromium，或用 `JOBFILL_EXTENSION_DIR` 指向其他构建目录。本机基线归档不随仓库提供，因此基线命令不是公开CI的必需步骤。
+测试产物在Git忽略的 `artifacts/`。可设置 `JOBFILL_BROWSER` 指向测试版Chromium，或用 `JOBFILL_EXTENSION_DIR` 指向其他构建目录。旧基线/等价脚本保留作1.8.0历史迁移验证，不用于证明本版新增行为与旧版相同。
 
 ## 目录
 

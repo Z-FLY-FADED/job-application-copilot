@@ -1,11 +1,16 @@
 {
   "name": "job-application-copilot",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "type": "module",
   "description": "Local-first job application workspace and browser autofill extension",
-  "repository": {"type": "git", "url": "https://github.com/Z-FLY-FADED/job-application-copilot.git"},
-  "engines": {"node": ">=22"},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Z-FLY-FADED/job-application-copilot.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "npm run build && node scripts/test.mjs",
@@ -14,7 +19,11 @@
     "test:equivalence": "node tests/verify-equivalence.cjs",
     "check:privacy": "node scripts/check-privacy.mjs",
     "verify": "npm test && npm run check:privacy",
-    "package": "npm run build && node scripts/package.mjs"
+    "package": "npm run build && node scripts/package.mjs",
+    "report": "node scripts/report-recognition.mjs"
   },
-  "devDependencies": {"esbuild": "0.28.2", "playwright": "1.64.1"}
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.64.1"
+  }
 }

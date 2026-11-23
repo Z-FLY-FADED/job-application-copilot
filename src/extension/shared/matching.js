@@ -1,4 +1,4 @@
-import { normalize, primaryLabel } from './text.js';
+import { normalize, primaryLabel, labelMeaning } from './text.js';
 
 const aliases = {
   name:['姓名','真实姓名','中文姓名','name','fullname','yourname'], englishName:['英文名','英文姓名','英文名（无请写拼音，请勿带符号）','englishname'],
@@ -23,22 +23,46 @@ const aliases = {
   awardsSummary:['获奖情况','获奖经历','奖励情况','荣誉奖励','荣誉奖项','所获荣誉','荣誉及奖励','荣誉与奖励','awards','honors'],status:['就读状态','在职状态','在读状态','毕业状态'],
   campusRoleName:['在校职务名称','在校职务','校内职务','校园职务','学生职务'],campusRoleDescription:['在校职务描述','任职描述','职务描述','在校工作描述']
 };
+const extended={
+ name:['法定姓名','legal name','full legal name','applicant name','candidate name','姓名（中文）'],
+ phone:['mobile number','mobile phone','mobile phone number','contact number','telephone number','cell phone','cellphone number'],
+ email:['e-mail address','personal email','contact email','email address'],
+ school:['institution','institution name','university name','college university','school or university'],
+ major:['major subject','course of study','discipline','专业方向'],
+ degree:['highest education','education qualification','qualification level','学历层次'],
+ college:['faculty','faculty name','department','院系','就读学院'],
+ graduationDate:['expected graduation date','graduation month','预计毕业时间','预计毕业年月'],
+ company:['organization name','employer name','organization','公司/单位名称'],
+ title:['position title','job title','position held','实习岗位'],
+ startDate:['from date','date from','date started','start month','开始年月','起始年月'],
+ endDate:['to date','date to','date ended','end month','结束年月','截止时间'],
+ projectName:['project title','项目课题名称'],role:['project role','role in project'],
+ projectDescription:['project summary','project responsibilities','项目简介','项目说明'],
+ description:['work responsibilities','job responsibilities','duties','work description','主要工作内容'],
+ skills:['technical skills','core skills','skill set','技能描述'],summary:['professional summary','personal statement','profile summary','个人陈述','自我描述'],
+ coverLetter:['motivation letter','why do you want to join us','申请动机'],
+ awardName:['award title','honor name','honour name'],awardDate:['date awarded','award date','date received'],
+ studyMode:['study mode','study format','education mode','就读方式'],nationality:['citizenship'],
+ experience:['professional experience'],yearsExperience:['years of work experience','total experience'],availability:['earliest start date','available from']
+};
+for(const [key,names] of Object.entries(extended))aliases[key]=[...(aliases[key]||[]),...names];
 export function suggest(field, all) {
-  const raw = (field.labels||[]).map(primaryLabel).map(normalize).filter(Boolean);
+  if(field.recordAmbiguous)return '';
+  const raw = [...new Set((field.labels||[]).flatMap(s=>[primaryLabel(s),labelMeaning(s)]).map(normalize).filter(Boolean))];
   const autocomplete={name:'name',email:'email',tel:'phone','tel-national':'phone','bday':'birthDate','address-level2':'city','street-address':'address','address-line1':'address',organization:'company','organization-title':'title',url:'website'};
   const token=String(field.autocomplete||'').trim().split(/\s+/).pop();
   // Standards tokens are a fallback for unnamed fields, never a reason to override an explicit label.
   if(!field.semanticLabels?.length&&autocomplete[token])raw.push(normalize((aliases[autocomplete[token]]||[])[0]));
   const entire=normalize([field.context,...(field.labels||[])].join(' '));
   if(raw.some(s=>/^(?:学位|academicdegree|firstname|lastname|middlename|givenname|surname)$/.test(s)))return '';
-  if(/紧急联系|推荐人|证明人|家庭成员|家庭背景|亲属|亲密关系|犯罪|竞业|背景调查|referee|referencecheck|emergencycontact|familybackground|relative|closerelationship|convict|crime|competitionagreement|noncompete/.test(entire))return '';
+  if(/紧急联系|推荐人|证明人|家庭成员|家庭背景|亲属|亲密关系|犯罪|竞业|背景调查|referee|referencecheck|emergencycontact|familybackground|relative|closerelationship|convict|crime|competitionagreement|noncompete|supervisor|managercontact|managername|manageremail|guardian|spouse|parentname/.test(entire))return '';
   const explicitId=raw.some(s=>aliases.idNumber.map(normalize).includes(s))&&all.some(e=>e.key==='basic.idNumber'&&e.value.trim());
   if(raw.some(s=>/验证码|密码|护照|captcha|verificationcode|password|passport/.test(s)))return '';
   if(raw.some(s=>/身份证|身份号码/.test(s))&&!explicitId)return '';
   const context = normalize(field.context);
   if(/高中经历|证书|资质认证|培训经历|certificate|qualification|training/.test(context))return '';
   if(/紧急联系|推荐人|证明人|家庭成员|父亲|母亲|配偶|referee|reference|emergency/.test(context))return '';
-  const isCampus=/在校职务|校园任职|学生干部|campusrole|studentleadership/.test(context),isAward=/获奖|奖项|荣誉|奖励|award|honor/.test(context), isProject = !isAward&&!isCampus&&/项目|project/.test(context), isEdu = !isAward&&!isCampus&&!isProject&&/教育|学历经历|education/.test(context),isJob = !isAward&&!isCampus&&!isProject&&!isEdu&&/工作经历|实习经历|工作经验|employment|experience|实习经验/.test(context);
+  const isCampus=/在校职务|校园任职|学生干部|campusrole|studentleadership/.test(context),isAward=/获奖|奖项|荣誉|奖励|award|honor|honour/.test(context), isProject = !isAward&&!isCampus&&/项目|project/.test(context), isEdu = !isAward&&!isCampus&&!isProject&&/教育|学历经历|education|academicbackground|academicqualification/.test(context),isJob = !isAward&&!isCampus&&!isProject&&!isEdu&&/工作经历|实习经历|工作经验|employment|experience|实习经验|workhistory|careerhistory/.test(context);
   let candidates = [];
   for(const entry of all) {
     if(!entry.value.trim()) continue;
@@ -58,7 +82,7 @@ export function suggest(field, all) {
       if(label===n) score=Math.max(score,100);
       else if(n.length>=3 && label.endsWith(n) && label.length<=n.length+5) score=Math.max(score,75);
     }
-    if((field.semanticLabels||[]).some(s=>names.some(n=>normalize(primaryLabel(s))===normalize(n))))score=score?score+20:0;
+    if((field.semanticLabels||[]).some(s=>names.some(n=>normalize(labelMeaning(s))===normalize(n))))score=score?score+20:0;
     if(!score) continue;
     if(group!=='aggregate' && (isCampus && group!=='campusRoles' || isProject && group!=='projects' || isJob && group!=='experience' || isEdu && group!=='education' || isAward && group!=='awards' && group!=='custom')) continue;
     if(!isProject&&!isJob&&!isEdu&&!isAward&&!isCampus && !['basic','custom','aggregate'].includes(group)) continue;

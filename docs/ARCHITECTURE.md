@@ -38,3 +38,9 @@ The builder reads extension source, public assets and version metadata. Packagin
 两版通过同一套行为检查，并逐项比较6类页面的扫描/匹配、界面文件、manifest和资料接口。本机表单测试不替代真实网站后台验收。
 
 Both versions run the same behavior suites. Six form types, UI files, manifest and profile interfaces are also compared directly. Local fixtures do not establish live backend acceptance.
+
+## 1.9.0 recognition extension
+
+通用层新增types.js（控件类型/值读取）与combobox.js（关联菜单选择/撤销）。DOM扫描可识别富文本、框架标签、表格/定义列表和结构化经历路径；匹配层扩展标签清洗与别名，保持歧义和联系人排除。已有专用平台适配继续优先接管其表单。
+
+The generic core adds control type/value helpers and linked-combobox selection/undo. DOM metadata supports editing hosts, framework/table/definition labels and indexed record paths. Matching adds label cleanup and aliases while retaining ambiguity/contact exclusions. Existing dedicated adapters retain priority on their supported forms.

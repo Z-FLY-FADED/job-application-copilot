@@ -1,4 +1,5 @@
 import { norm, radios, eligible, labelText } from './dom.js';
+import { isRichText } from './types.js';
 
 function formattedDate(el,value){
   const formats=['YYYY-MM-DD','YYYY/MM/DD','YYYY.MM.DD','YYYYMMDD','DD/MM/YYYY','MM/DD/YYYY','DD-MM-YYYY','MM-DD-YYYY','YYYY年MM月DD日','YYYY-MM','YYYY/MM','YYYY.MM','MM/YYYY','YYYYMM','YYYY年MM月','YYYY'];
@@ -18,6 +19,7 @@ function radioChoice(el,value){
   if(hits.length!==1)throw new Error('单选项没有唯一匹配，请在网页中选择');return hits[0];
 }
 function adapted(el,value) {
+  if(isRichText(el)){const limit=Number(el.getAttribute('maxlength'));if(limit>0&&value.length>limit)throw new Error('内容超过字段长度限制');return value;}
   if(el.type==='radio')return radioChoice(el,value);
   if(el.tagName==='SELECT') {
     const equivalence={男:['male','m','男'],女:['female','f','女'],本科:['本科','学士','bachelor','bachelorsdegree'],硕士:['硕士','研究生','master','mastersdegree'],博士:['博士','phd','doctorate']};

@@ -1,0 +1,31 @@
+const {chromium}=require('playwright');
+const {browserOptions,artifact}=require('./helpers.cjs');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),ext=path.resolve(process.env.JOBFILL_EXTENSION_DIR||path.join(root,'dist/extension'));
+const checks=[],pass=s=>{checks.push(s);console.log('PASS',s);};let browser,server,page;
+const scan=()=>page.evaluate(()=>__jobFill.scan());
+async function field(id){const s=await scan();const f=s.fields.find(f=>f.labels.includes(id));assert(f,'字段漏识别：'+id);return {s,f};}
+async function fill(id,value,overwrite=false){const {s,f}=await field(id);return page.evaluate(q=>__jobFill.fill(q),{scanId:s.scanId,overwrite,items:[{id:f.id,key:f.key,value}]});}
+(async()=>{
+server=http.createServer((req,res)=>{res.setHeader('content-type','text/html; charset=utf-8');res.end(fs.readFileSync(path.join(__dirname,'fixtures/recognition-fixture.html')));});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+browser=await chromium.launch({...browserOptions,headless:true});page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);for(const name of ['engine.js','adapters.js','moseeker.js','aac.js','submit.js'])await page.addScriptTag({path:path.join(ext,name)});
+const schema=await import(require('node:url').pathToFileURL(path.join(ext,'schema.js'))),profile=schema.cleanProfile(JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/demo-profile.json'))).sections);Object.assign(profile.basic,{city:'示例城市',skills:'测试、制图、文档',summary:'虚构个人陈述',coverLetter:'虚构申请理由'});const entries=schema.entries(profile);
+const cases=[['legal','basic.name'],['mui','basic.email'],['vuetify','basic.phone'],['city','basic.city'],['label-metadata','basic.summary'],['opaque','basic.phone'],['automation','basic.email'],['table-country','basic.nationality'],['definition-skills','basic.skills']];
+for(const [id,key] of cases){const {f}=await field(id);assert.equal(schema.suggest(f,entries),key,id);assert.equal((await fill(id,entries.find(e=>e.key===key).value)).filled,1,id);}pass('编号/必填/Your提示、中英别名、MUI/Vuetify、表格和定义列表自动识别并填写');
+pass('data字段标签、camelCase/snake_case标识和search输入自动匹配');
+for(const [id,key] of [['indexed-school','education.1.school'],['indexed-project','projects.0.description'],['faculty','education.1.college']]){const {f}=await field(id);assert.equal(schema.suggest(f,entries),key,id);assert.equal((await fill(id,entries.find(e=>e.key===key).value)).filled,1);}pass('零基数组字段名和英文经历编号正确匹配多段教育与项目');
+const ambiguous=(await field('education[1].schoolName')).s.fields.find(f=>f.labels.includes('projects[0].name'));assert(ambiguous.recordAmbiguous);assert.equal(schema.suggest(ambiguous,entries),'');pass('冲突的经历索引和分组不自动猜填');
+assert.equal(schema.suggest((await field('supervisor')).f,entries),'');pass('上级联系人字段不误填本人邮箱');
+for(const id of ['rich','plain']){const {f}=await field(id);assert.equal(f.kind,'rich-text');assert.equal(schema.suggest(f,entries),'basic.summary');assert.equal((await fill(id,'虚构内容\n第二行')).filled,1);assert.equal(await page.locator('#'+id).textContent(),'虚构内容\n第二行');}pass('contenteditable和plaintext-only富文本识别、多行填写及事件发送');
+assert.equal((await fill('rich-existing','新内容')).filled,0);assert.equal(await page.locator('#rich-existing').innerHTML(),'<b>原有格式</b>');assert.equal((await fill('rich-existing','新内容',true)).filled,1);assert.equal((await page.evaluate(()=>__jobFill.undo())).restored,1);assert.equal(await page.locator('#rich-existing').innerHTML(),'<b>原有格式</b>');pass('富文本默认保留已有内容，显式覆盖后撤销恢复原格式');
+assert.equal((await fill('rich','<img src=x onerror=alert(1)>',true)).filled,1);assert.equal(await page.locator('#rich img').count(),0);pass('富文本资料按纯文字写入，不执行HTML');
+await page.evaluate(()=>document.getElementById('rich').innerHTML='<b>'+document.getElementById('rich').innerHTML+'</b>');const guarded=await page.evaluate(()=>__jobFill.undo());assert.equal(guarded.restored,0);assert.equal(guarded.skipped,1);pass('富文本撤销保留用户后续格式修改');
+assert.equal(schema.suggest((await field('combo')).f,entries),'basic.degree');assert.equal((await fill('combo','硕士')).filled,1);assert.equal(await page.locator('#combo').getAttribute('data-committed'),'Master');assert.equal(await page.evaluate(()=>foreignClicks),0);pass('ARIA关联下拉点击真实唯一选项，支持中英映射并隔离其他菜单');
+assert.equal((await page.evaluate(()=>__jobFill.undo())).restored,1);assert.equal(await page.locator('#combo [data-selected-value]').textContent(),'请选择');pass('ARIA控件通过自身清空按钮撤销');
+const {f:school}=await field('school-combo');assert.equal(schema.suggest(school,entries),'education.0.school');assert.equal((await fill('school-combo','示例理工大学')).filled,1);assert.equal(await page.locator('#school-combo').getAttribute('data-committed'),'示例理工大学');pass('异步可搜索combobox须点击真实建议后才算完成');
+await page.locator('#school-combo').fill('');await page.evaluate(()=>delete document.getElementById('school-combo').dataset.committed);assert.equal((await fill('school-combo','不存在的学校')).filled,0);assert.equal(await page.locator('#school-combo').inputValue(),'');pass('没有真实搜索建议时恢复原值，不把搜索词计为成功');
+assert.equal((await fill('ambiguous-combo','男')).filled,0);assert.equal((await fill('no-link','硕士')).filled,0);assert.equal(await page.evaluate(()=>foreignClicks),0);pass('重复选项或缺少关联菜单时跳过，不使用全页同名选项');
+const s=await scan();assert(s.fields.some(f=>f.labels.includes('nested-combo')));assert(!s.fields.some(f=>f.labels.includes('nested-search')));assert.equal((await fill('nested-combo','男')).filled,1);pass('组合控件内嵌搜索框不重复识别');
+for(const id of ['aria-hidden-field','aria-disabled-field','not-editable','submit-trap'])assert(!s.fields.some(f=>f.labels.includes(id)),id);assert.equal(await page.evaluate(()=>submits),0);assert.equal(await page.locator('#agreement').isChecked(),false);assert((await page.evaluate(()=>events.input))>0);pass('隐藏/禁用/不可编辑/提交伪装控件排除，填写不触发提交或勾选协议');
+await page.screenshot({path:artifact('recognition-expanded.png'),fullPage:true});fs.writeFileSync(artifact('recognition-test-results.json'),JSON.stringify({checks,browser:browser.version(),scope:'虚构本地表单，完整五脚本链'},null,2));console.log('TOTAL',checks.length);
+})().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server?.close();});

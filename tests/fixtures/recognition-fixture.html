@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>广泛识别验证：虚构测试</title>
+<style>body{font:15px sans-serif;max-width:1050px;margin:25px auto}fieldset{padding:12px;margin:10px}label,.form-field,.MuiFormControl-root,.v-input{display:block;margin:7px}input,[contenteditable],[role=combobox]{padding:6px;border:1px solid #999;min-height:20px}button{margin:4px}[role=option]{padding:5px;cursor:pointer}.menus{border:1px solid #888}</style>
+<h1>跨布局、语义与控件识别（虚构资料）</h1>
+<fieldset><legend>Personal information</legend>
+<label>1. Your full legal name (required)<input id="legal"></label>
+<div class="MuiFormControl-root"><label class="MuiFormLabel-root" for="mui">E-mail address *</label><input id="mui"></div>
+<div class="v-input"><span class="v-label">Mobile phone number</span><input id="vuetify"></div>
+<div class="form-field"><span class="field-label">Please enter your current city</span><input id="city"></div>
+<input id="label-metadata" data-field-label="个人陈述">
+<input id="opaque" name="candidate.mobile_number" type="search">
+<input id="automation" data-automation-id="emailAddress">
+</fieldset>
+<table><tr><th>Citizenship</th><td><input id="table-country"></td></tr></table>
+<dl><dt>Technical skills</dt><dd><textarea id="definition-skills"></textarea></dd></dl>
+<section><label for="rich">Professional summary</label><div id="rich" role="textbox" contenteditable="true"></div>
+<label for="rich-existing">Motivation letter</label><div id="rich-existing" contenteditable="true"><b>原有格式</b></div>
+<label for="plain">自我描述</label><div id="plain" contenteditable="plaintext-only"></div>
+</section>
+<section><input id="indexed-school" name="education[1].schoolName"><textarea id="indexed-project" name="projects[0].projectSummary"></textarea><input id="projects[0].name" name="education[1].schoolName"></section>
+<section aria-labelledby="academic-title"><h2 id="academic-title">Academic background 2</h2><label>Faculty name<input id="faculty"></label></section>
+<fieldset><legend>Supervisor contact</legend><label>Contact email<input id="supervisor"></label></fieldset>
+<fieldset><legend>Custom controls</legend>
+<div id="combo-wrapper"><label for="combo">Highest education</label><div id="combo" role="combobox" tabindex="0" aria-controls="degree-list" aria-expanded="false"><span data-selected-value>请选择</span></div><button type="button" aria-label="Clear selection">清空</button></div>
+<fieldset><legend>Education 1</legend><label for="school-combo">Institution name</label><input id="school-combo" role="combobox" aria-controls="school-list" aria-expanded="false"></fieldset>
+<div><label for="ambiguous-combo">Gender</label><div id="ambiguous-combo" role="combobox" tabindex="0" aria-controls="duplicate-list"><span data-selected-value>请选择</span></div></div>
+<div><label for="no-link">学历</label><div id="no-link" role="combobox" tabindex="0">请选择</div></div>
+<div><label for="nested-combo">性别</label><div id="nested-combo" role="combobox" tabindex="0" aria-controls="nested-list"><span data-selected-value>请选择</span><input type="search" id="nested-search"></div><button type="button" aria-label="Clear">清空</button></div>
+</fieldset>
+<div role="listbox" id="rogue-list"><div role="option" onclick="window.foreignClicks++">硕士</div></div>
+<div aria-hidden="true"><label>姓名<input id="aria-hidden-field"></label></div><label>姓名<input id="aria-disabled-field" aria-disabled="true"></label>
+<div contenteditable="false" id="not-editable" role="textbox" aria-label="姓名"></div>
+<form onsubmit="event.preventDefault();window.submits++"><button id="submit-trap" role="combobox" aria-label="最高学历" aria-controls="degree-list">提交申请</button></form>
+<label><input id="agreement" type="checkbox">本人承诺</label>
+<script>
+window.foreignClicks=0;window.submits=0;window.events={input:0,change:0};document.addEventListener('input',()=>events.input++);document.addEventListener('change',()=>events.change++);
+function makeCombo(id,listId,values){const el=document.getElementById(id),list=document.createElement('div');list.id=listId;list.setAttribute('role','listbox');list.hidden=true;list.className='menus';for(const value of values){const option=document.createElement('div');option.setAttribute('role','option');option.textContent=value;option.onclick=()=>{el.querySelector('[data-selected-value]').textContent=value;el.dataset.committed=value;list.hidden=true;el.setAttribute('aria-expanded','false');};list.append(option);}document.body.append(list);el.onclick=()=>{list.hidden=false;el.setAttribute('aria-expanded','true');};el.onkeydown=e=>{if(e.key==='Escape')list.hidden=true;};const clear=el.parentElement.querySelector(':scope > button');if(clear)clear.onclick=()=>{el.querySelector('[data-selected-value]').textContent='请选择';delete el.dataset.committed;};}
+makeCombo('combo','degree-list',['Bachelor','Master','PhD']);makeCombo('ambiguous-combo','duplicate-list',['Male','男']);makeCombo('nested-combo','nested-list',['男','女']);
+const school=document.getElementById('school-combo'),schoolList=document.createElement('div');schoolList.id='school-list';schoolList.setAttribute('role','listbox');schoolList.hidden=true;document.body.append(schoolList);school.onclick=()=>schoolList.hidden=false;school.oninput=()=>{schoolList.replaceChildren();if(school.value==='示例理工大学')setTimeout(()=>{const option=document.createElement('div');option.setAttribute('role','option');option.textContent='示例理工大学';option.onclick=()=>{school.value=option.textContent;school.dataset.committed=option.textContent;schoolList.hidden=true;};schoolList.replaceChildren(option);},60);};school.onkeydown=e=>{if(e.key==='Escape')schoolList.hidden=true;};
+</script></html>
