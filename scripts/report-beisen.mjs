@@ -6,6 +6,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const summary=JSON.parse(await fs.readFile(path.join(root,'artifacts/current/summary.json'),'utf8'));
 assert.equal(summary.extensionVersion,JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8')).version);
 const beisen=summary.suites.find(s=>s.suite==='beisen');assert(beisen?.checks.length);
+let real=null;try{real=JSON.parse(await fs.readFile(path.join(root,'artifacts/current/real-my97-test-results.json'),'utf8'));assert.equal(real.extensionVersion,summary.extensionVersion);}catch{real=null;}
 const names={native:'真实扩展/API/界面',moka:'Moka',bsh:'博西双语',moseeker:'MoSeeker',aac:'AAC/ATSX与提交',formats:'日期与通用格式',web:'原网页助手',recognition:'广泛识别回归',components:'真实组件与停止流程',beisen:'北森/智招聘'};
 const date=process.env.JOBFILL_REPORT_DATE||new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
 const report=`# ${summary.extensionVersion} 北森／智招聘适配测试
@@ -25,6 +26,12 @@ ${summary.suites.map(s=>'| '+names[s.suite]+' | '+s.checks.length+' / '+s.checks
 ## 北森专项检查
 
 ${beisen.checks.map(s=>'- '+s+'。').join('\n')}
+
+## 真实My97组件补充验证
+
+${real?`${real.checks.length}/${real.checks.length}项额外检查通过，组件为${real.component}，测试使用独立本地页面、虚构奖项和网页同款未修改日历代码。组件绑定依赖focus打开年月菜单，父页面mousedown关闭弹层；插件已按实际事件验证连续填写和清空。组件文件仅保存在忽略的测试目录，不随仓库、插件或安装包分发。\n\n`+real.checks.map(s=>'- '+s+'。').join('\n'):'本次结果未附带同版本的可选真实组件检查。'}
+
+可选复测：准备合法授权的My97 4.8 Beta3组件目录（WdatePicker.js、calendar.js、lang/zh-cn.js和skin相关文件），将JOBFILL_MY97_DIR设为其路径，构建后运行npm run test:my97。CI仍运行175项常规检查，不依赖第三方组件下载。
 
 ## 实站检查与边界
 

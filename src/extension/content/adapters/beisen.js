@@ -4,7 +4,7 @@ import { markWritten, clearWritten } from '../core/feedback.js';
 
 (() => {
   const fallback=globalThis.__jobFill;
-  if(!fallback||fallback.beisenVersion==='1.11.1')return;
+  if(!fallback||fallback.beisenVersion==='1.11.2')return;
   const roots=()=>[...document.querySelectorAll('.form_container[id^="RecruitmentPortal."]')].filter(r=>beisenRecord(r)&&visible(r));
   const supported=()=>roots().length>0;
   const pause=()=>new Promise(r=>setTimeout(r,40));
@@ -86,7 +86,7 @@ import { markWritten, clearWritten } from '../core/feedback.js';
     if(!format.includes('dd'))throw new Error('此日历模式尚需手动选择');
     return format.replace('yyyy',String(parts[0])).replace('MM',String(parts[1]).padStart(2,'0')).replace('dd',String(parts[2]).padStart(2,'0'));
   }
-  const close=f=>{f.d.row?.querySelector(':scope > label')?.click();};
+  const close=f=>{const label=f.d.row?.querySelector(':scope > label');if(label)mouse(label);};
   function mouse(el){const win=el.ownerDocument.defaultView;el.dispatchEvent(new win.MouseEvent('mousedown',{bubbles:true,cancelable:true}));el.dispatchEvent(new win.MouseEvent('mouseup',{bubbles:true,cancelable:true}));el.click();}
   async function calendar(f,wanted){
     close(f);f.el.click();
@@ -99,7 +99,7 @@ import { markWritten, clearWritten } from '../core/feedback.js';
       else{
         const [year,month,day]=monthParts(wanted);
         const yearInput=doc.querySelector('#dpTitle .YMenu + input'),monthInput=doc.querySelector('#dpTitle .MMenu + input');
-        if(!yearInput||!monthInput)throw new Error('未知日历结构');yearInput.click();
+        if(!yearInput||!monthInput)throw new Error('未知日历结构');yearInput.focus();yearInput.click();
         let chosen=false;
         for(let n=0;n<25;n++){
           const menu=await until(()=>{const e=doc.querySelector('.YMenu');return visible(e)?e:null;});
@@ -111,7 +111,7 @@ import { markWritten, clearWritten } from '../core/feedback.js';
           if(!next)throw new Error('年份无法切换');const before=menu.textContent;mouse(next);await until(()=>doc.querySelector('.YMenu')?.textContent!==before);
         }
         if(!chosen)throw new Error('年份超出自动选择范围');
-        const currentMonth=doc.querySelector('#dpTitle .MMenu + input');if(!currentMonth)throw new Error('月份控件已变化');currentMonth.click();const menu=await until(()=>{const e=doc.querySelector('.MMenu');return visible(e)?e:null;});
+        const currentMonth=doc.querySelector('#dpTitle .MMenu + input');if(!currentMonth)throw new Error('月份控件已变化');currentMonth.focus();currentMonth.click();const menu=await until(()=>{const e=doc.querySelector('.MMenu');return visible(e)?e:null;});
         const hits=[...menu.querySelectorAll('td[onmousedown]')].filter(e=>Number(e.getAttribute('onmousedown')?.match(/\.MI\.value\s*=\s*(\d+)/)?.[1])===month);
         if(hits.length!==1)throw new Error('月份未唯一匹配');mouse(hits[0]);
         const days=await until(()=>{const list=[...doc.querySelectorAll('.WdayTable td[onclick]')].filter(e=>{const m=e.getAttribute('onclick')?.match(/^day_Click\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\);?$/);return m&&+m[1]===year&&+m[2]===month&&+m[3]===day;});return list.length?list:null;});
@@ -166,5 +166,5 @@ import { markWritten, clearWritten } from '../core/feedback.js';
     if(genericUndo){const r=await fallback.undo();restored+=r.restored;skipped+=r.skipped;genericUndo=false;}
     return {restored,skipped};
   }
-  globalThis.__jobFill={...fallback,scan,fill,undo,beisenVersion:'1.11.1'};
+  globalThis.__jobFill={...fallback,scan,fill,undo,beisenVersion:'1.11.2'};
 })();

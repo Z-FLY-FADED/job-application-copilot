@@ -30,7 +30,7 @@ function render(){
  const years=()=>{ym.innerHTML='<table><tr>'+Array.from({length:10},(_,i)=>`<td onmousedown="hide($d.yD);$d.yI.value=${range+i};$d.yI.blur();">${range+i}</td>`).join('')+'<td onmousedown="prev()">←</td><td onmousedown="next()">→</td></tr></table>';ym.querySelectorAll('td').forEach(td=>td.onmousedown=()=>{const t=td.textContent;if(t==='←'||t==='→'){range+=t==='←'?-10:10;yearPages++;years();}else{year=+t;render();}});};years();
  mm.innerHTML='<table><tr>'+Array.from({length:12},(_,i)=>`<td onmousedown="hide($d.MD);$d.MI.value=${i+1};$d.MI.blur();">${i+1}月</td>`).join('')+'</tr></table>';
  mm.querySelectorAll('td').forEach((td,i)=>td.onmousedown=()=>{month=i+1;render();});
- ym.nextElementSibling.onclick=()=>ym.style.display='block';mm.nextElementSibling.onclick=()=>mm.style.display='block';
+ ym.nextElementSibling.onfocus=()=>ym.style.display='block';mm.nextElementSibling.onfocus=()=>mm.style.display='block';
  const tr=d.querySelector('.WdayTable tr');
  for(let day=1;day<=31;day++){const td=d.createElement('td');td.setAttribute('onclick',`day_Click(${year},${month},${day});`);td.textContent=day;if(day===13){td.className='WdayInvalid';td.removeAttribute('onclick');}else td.onclick=()=>{dayClicks++;target.value=`${year}/${String(month).padStart(2,'0')}/${String(day).padStart(2,'0')}`;target.dispatchEvent(new Event('change',{bubbles:true}));frame.style.display='none';};tr.append(td);}
  const adjacent=d.createElement('td');adjacent.setAttribute('onclick',`day_Click(${year},${month===12?1:month+1},27);`);adjacent.textContent='27';adjacent.onclick=()=>{throw Error('Adjacent month selected');};tr.append(adjacent);

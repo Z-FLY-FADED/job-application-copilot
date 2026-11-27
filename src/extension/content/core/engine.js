@@ -64,7 +64,7 @@ export function createEngine() {
       } catch(error) {skipped.push(`${label}：${error.message}`);}
     }
     if(changes.length) {last=changes;lastUrl=location.href;}
-    const known=new Set([...nodes.values()].map(n=>n.el));const newFields=scanRoots.flatMap(root=>[...root.querySelectorAll(FIELD_SELECTOR)]).filter(el=>eligible(el)&&!known.has(el)&&(el.type!=='radio'||!radios(el).some(e=>known.has(e)))).length;
+    const known=new Set([...nodes.values()].map(n=>n.el));const newFields=scanRoots.flatMap(root=>[...root.querySelectorAll(FIELD_SELECTOR)]).filter(el=>!beisenRecord(el)&&eligible(el)&&!known.has(el)&&(el.type!=='radio'||!radios(el).some(e=>known.has(e)))).length;
     return {filled,skipped,canUndo:last.length>0,newFields};
   }
   async function undo() {
