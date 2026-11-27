@@ -1,4 +1,4 @@
-# 1.11.2 北森／智招聘适配测试
+# 1.11.4 北森／智招聘适配测试
 
 日期：2026-11-27。175/175项本地检查通过。环境：Windows、Chromium 148.0.7778.96、独立浏览器配置、本机HTTP页面。测试使用虚构资料。
 
@@ -50,9 +50,10 @@
 
 ## 真实My97组件补充验证
 
-5/5项额外检查通过，组件为My97 DatePicker 4.8 Beta3，测试使用独立本地页面、虚构奖项和网页同款未修改日历代码。组件绑定依赖focus打开年月菜单，父页面mousedown关闭弹层；插件已按实际事件验证连续填写和清空。组件文件仅保存在忽略的测试目录，不随仓库、插件或安装包分发。
+6/6项额外检查通过，组件为My97 DatePicker 4.8 Beta3 in MV3 isolated world。测试在真实MV3扩展的ISOLATED环境中执行，通过activeTab授权注入完整脚本链，并在同款未修改日历组件中模拟原生focus/blur通知受阻。旧1.11.2在同一用例中填入0项，新版通过。组件绑定依赖focus打开年月菜单、blur提交选择，父页面mousedown关闭弹层；DOM事件回退已验证连续填写与清空。组件文件仅保存在忽略的测试目录，不随仓库、插件或安装包分发。
 
 - 真实My97 4.8 Beta3通过焦点事件展开年月菜单并填入准确获奖日。
+- MV3隔离环境中原生focus/blur通知受阻，DOM事件回退仍完成年月选择。
 - 真实日历连续填写两条克隆奖项，正确切换字段且不串日期。
 - 真实日历缺少获奖日时留空，未借用当前日期。
 - 真实My97清空按钮撤销最近一次日期填写。
@@ -62,14 +63,14 @@
 
 ## 实站检查与边界
 
-通过已连接浏览器只读检查当前申请页的记录结构、原生选项、拆分年月和My97日期格式。真实网页要求获奖日期到日，类型菜单提供全职和兼职；按实际结构建立本地回归表单。本地日历为结构及交互模拟，不是第三方日历库本体。
+通过已连接浏览器检查当前申请页的记录结构、原生选项、拆分年月和My97日期格式，并直接操作插件完成实站复测。修复前4条完整日期均在选择年份阶段失败；修复后插件报告填入4项，关闭插件面板后再次核对了网页上4个真实日期输入框的值。公开报告不记录申请人姓名、奖项细节或申请标识。结构回归使用模拟日历；另外的可选集成测试使用真实My97组件本体。
 
-本次未保存或提交真实申请，未验证网站后台接受结果。用户需先在网页展开或添加条目，再识别并核对填写；本版不自动点击北森每条保存、继续添加、下一步或提交。未知日历格式、跨域日历、未提供的日期精度、类型和独立成果应手动确认。公开仓库不包含真实表单快照或个人资料。
+本次真实网页已填写4个日期输入框；未点击条目保存或申请提交，未验证网站后台接受结果。用户需先在网页展开或添加条目，再识别并核对填写；本版不自动点击北森每条保存、继续添加、下一步或提交。未知日历格式、跨域日历、未提供的日期精度、类型和独立成果应手动确认。公开仓库不包含真实表单快照或个人资料。
 
 原有151项测试全部回归通过；其中真实MV3插件/API/界面检查使用当前构建，组件和各平台套件覆盖既有行为。本版另用完整六脚本链执行北森专项检查。测试日志和逐项JSON在Git忽略的artifacts/current。运行npm run verify、npm run report可复测并生成报告。
 
 ## English
 
-All 175 local checks passed, including 24 Beisen/Zhiye structural regressions and all 151 previous checks. Verified repeated record ownership, native year/month pairs, calendar selection and clearing, existing-value protection, undo, and explicit internship/employment routing. The local calendar is a structural interaction simulation, not the upstream library. The live page was inspected without saving or submitting; these results do not establish backend persistence or application acceptance. Month-only dates require the actual day before filling a day-precision award calendar.
+All 175 standard checks passed, including 24 Beisen/Zhiye structural regressions and all 151 previous checks. 6 optional real My97 checks run through the MV3 isolated world, including suppression of native focus/blur notifications. Version 1.11.2 fails the same regression; the current release passes. Four complete award dates were filled through the extension on the live page and their input values were verified afterward. Records were not saved or submitted, so backend persistence and application acceptance remain unverified. Month-only dates require the actual day before filling a day-precision award calendar.
 
 Historical reports: [1.10.0](TEST_REPORT-v1.10.0.zh-CN.md), [1.9.0](TEST_REPORT-v1.9.0.zh-CN.md), [1.8.0](TEST_REPORT-v1.8.0.zh-CN.md).

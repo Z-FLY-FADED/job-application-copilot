@@ -1,10 +1,11 @@
 import { beisenRecord, beisenSections } from './beisen-dom.js';
 import { assign, visible, norm } from '../core/dom.js';
 import { markWritten, clearWritten } from '../core/feedback.js';
+import { VERSION } from '../../shared/config.js';
 
 (() => {
   const fallback=globalThis.__jobFill;
-  if(!fallback||fallback.beisenVersion==='1.11.2')return;
+  if(!fallback||fallback.beisenVersion===VERSION)return;
   const roots=()=>[...document.querySelectorAll('.form_container[id^="RecruitmentPortal."]')].filter(r=>beisenRecord(r)&&visible(r));
   const supported=()=>roots().length>0;
   const pause=()=>new Promise(r=>setTimeout(r,40));
@@ -46,6 +47,7 @@ import { markWritten, clearWritten } from '../core/feedback.js';
   function scan(){
     if(!supported())return fallback.scan();
     const snap=fallback.scan();nodes=new Map();scanId=snap.scanId;url=snap.url;
+    document.documentElement.setAttribute('data-jobfill-beisen-version',VERSION);
     for(const el of document.querySelectorAll('.form_container input,.form_container textarea,.form_container select')){
       const d=describe(el);if(!d)continue;if(snap.fields.length>=300){snap.truncated=true;break;}
       const id='beisen-'+nodes.size,key=keyOf(el,d),f={el,d,key};f.original=read(f);nodes.set(id,f);
@@ -88,8 +90,15 @@ import { markWritten, clearWritten } from '../core/feedback.js';
   }
   const close=f=>{const label=f.d.row?.querySelector(':scope > label');if(label)mouse(label);};
   function mouse(el){const win=el.ownerDocument.defaultView;el.dispatchEvent(new win.MouseEvent('mousedown',{bubbles:true,cancelable:true}));el.dispatchEvent(new win.MouseEvent('mouseup',{bubbles:true,cancelable:true}));el.click();}
+  function focusMenu(input,menu){
+    input.focus();input.click();
+    // An Edge toolbar popup can suppress native focus notifications in the page.
+    // Dispatch the control's DOM event when its menu stayed closed.
+    if(!visible(menu))input.dispatchEvent(new input.ownerDocument.defaultView.FocusEvent('focus'));
+  }
+  const commitMenu=input=>input.dispatchEvent(new input.ownerDocument.defaultView.FocusEvent('blur'));
   async function calendar(f,wanted){
-    close(f);f.el.click();
+    let stage='打开日历';close(f);f.el.click();
     try{
       const doc=await until(()=>{
         const matches=[];for(const frame of document.querySelectorAll('iframe'))if(visible(frame)){try{const d=frame.contentDocument;if(d?.querySelector('.WdateDiv'))matches.push(d);}catch{}}
@@ -99,26 +108,26 @@ import { markWritten, clearWritten } from '../core/feedback.js';
       else{
         const [year,month,day]=monthParts(wanted);
         const yearInput=doc.querySelector('#dpTitle .YMenu + input'),monthInput=doc.querySelector('#dpTitle .MMenu + input');
-        if(!yearInput||!monthInput)throw new Error('未知日历结构');yearInput.focus();yearInput.click();
+        if(!yearInput||!monthInput)throw new Error('未知日历结构');stage='选择年份';focusMenu(yearInput,doc.querySelector('.YMenu'));
         let chosen=false;
         for(let n=0;n<25;n++){
           const menu=await until(()=>{const e=doc.querySelector('.YMenu');return visible(e)?e:null;});
           const cells=[...menu.querySelectorAll('td[onmousedown]')].filter(e=>/^\d{4}$/.test(text(e)));
           const match=cells.filter(e=>text(e)===String(year));
-          if(match.length===1){mouse(match[0]);chosen=true;break;}
+          if(match.length===1){mouse(match[0]);commitMenu(yearInput);chosen=true;break;}
           const years=cells.map(e=>Number(text(e)));if(!years.length)throw new Error('年份菜单为空');
           const next=[...menu.querySelectorAll('td[onmousedown]')].find(e=>text(e)===(year<Math.min(...years)?'←':'→'));
           if(!next)throw new Error('年份无法切换');const before=menu.textContent;mouse(next);await until(()=>doc.querySelector('.YMenu')?.textContent!==before);
         }
         if(!chosen)throw new Error('年份超出自动选择范围');
-        const currentMonth=doc.querySelector('#dpTitle .MMenu + input');if(!currentMonth)throw new Error('月份控件已变化');currentMonth.focus();currentMonth.click();const menu=await until(()=>{const e=doc.querySelector('.MMenu');return visible(e)?e:null;});
+        stage='选择月份';const currentMonth=doc.querySelector('#dpTitle .MMenu + input');if(!currentMonth)throw new Error('月份控件已变化');focusMenu(currentMonth,doc.querySelector('.MMenu'));const menu=await until(()=>{const e=doc.querySelector('.MMenu');return visible(e)?e:null;});
         const hits=[...menu.querySelectorAll('td[onmousedown]')].filter(e=>Number(e.getAttribute('onmousedown')?.match(/\.MI\.value\s*=\s*(\d+)/)?.[1])===month);
-        if(hits.length!==1)throw new Error('月份未唯一匹配');mouse(hits[0]);
-        const days=await until(()=>{const list=[...doc.querySelectorAll('.WdayTable td[onclick]')].filter(e=>{const m=e.getAttribute('onclick')?.match(/^day_Click\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\);?$/);return m&&+m[1]===year&&+m[2]===month&&+m[3]===day;});return list.length?list:null;});
+        if(hits.length!==1)throw new Error('月份未唯一匹配');mouse(hits[0]);commitMenu(currentMonth);
+        stage='选择日期';const days=await until(()=>{const list=[...doc.querySelectorAll('.WdayTable td[onclick]')].filter(e=>{const m=e.getAttribute('onclick')?.match(/^day_Click\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\);?$/);return m&&+m[1]===year&&+m[2]===month&&+m[3]===day;});return list.length?list:null;});
         if(days.length!==1||/invalid|disabled/i.test(days[0].className)||days[0].getAttribute('aria-disabled')==='true')throw new Error('日期不可选或不唯一');days[0].click();
       }
-      await until(()=>f.el.value===wanted);
-    }finally{close(f);}
+      stage='确认日期值';await until(()=>f.el.value===wanted);
+    }catch(error){throw new Error(stage+'：'+error.message);}finally{close(f);}
   }
   async function write(f,wanted,restore=false){
     const {el,d}=f;
@@ -150,11 +159,11 @@ import { markWritten, clearWritten } from '../core/feedback.js';
         if(!request.overwrite&&(f.d.kind==='split-date'?JSON.parse(f.original).some(Boolean):f.original&&f.original!=='false'))throw new Error('保留已有内容');
         if(typeof item.value!=='string'||!item.value.trim())continue;
         const wanted=f.d.kind==='my97-date'?dateTarget(f.el,item.value):item.value;
-        if(read(f)===wanted)continue;await write(f,wanted);markWritten(f.el);if(f.d.month)markWritten(f.d.month);result.filled++;
-      }catch(error){result.skipped.push(`${f?.d.label||'字段'}：${error.message}`);}
+        if(read(f)===wanted)continue;await write(f,wanted);f.el.removeAttribute('data-jobfill-error');markWritten(f.el);if(f.d.month)markWritten(f.d.month);result.filled++;
+      }catch(error){if(f?.d.kind==='my97-date')f.el.setAttribute('data-jobfill-error',error.message);result.skipped.push(`${f?.d.label||'字段'}${f?'（第'+(f.d.recordIndex+1)+'条）':''}：${error.message}`);}
       finally{if(f&&read(f)!==f.original)changes.push({f,before:f.original,after:read(f)});}
     }
-    if(changes.length){history=changes;historyUrl=url;}return {...result,canUndo:history.length>0||genericUndo};
+    if(changes.length){history=changes;historyUrl=url;}const priority=s=>/保留已有内容/.test(s)?2:/资料只有年月|需要明确年月/.test(s)?1:0;result.skipped.sort((a,b)=>priority(a)-priority(b));return {...result,canUndo:history.length>0||genericUndo};
   }
   async function undo(){
     if(!supported())return fallback.undo();
@@ -166,5 +175,5 @@ import { markWritten, clearWritten } from '../core/feedback.js';
     if(genericUndo){const r=await fallback.undo();restored+=r.restored;skipped+=r.skipped;genericUndo=false;}
     return {restored,skipped};
   }
-  globalThis.__jobFill={...fallback,scan,fill,undo,beisenVersion:'1.11.2'};
+  globalThis.__jobFill={...fallback,scan,fill,undo,beisenVersion:VERSION};
 })();

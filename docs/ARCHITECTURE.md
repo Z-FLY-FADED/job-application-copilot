@@ -56,3 +56,7 @@ The outer session wrapper owns cancellation and mutual exclusion. Adapters share
 `beisen-dom.js`识别重复ID的RecruitmentPortal记录边界，通用引擎跳过这些记录内控件；`beisen.js`将专用字段与通用扫描结果合并，其他页面继续转发到原适配器。只读My97日期通过同源日历iframe的真实菜单操作。年月下拉按逻辑日期组验证并撤销，保留部分已填值；隐藏同步字段由网站自身事件处理。未匹配的精度、类型与独立项目成果不自动推断。
 
 The Beisen wrapper combines dedicated record descriptors with generic fields while preserving the existing adapters on other pages. Native date pairs are verified and undone as groups; My97 dates use the same-origin calendar UI. Hidden synchronization fields are left to website event handlers. The optional employment-type profile field preserves import compatibility. Record saves, final submissions and backend acceptance remain outside this adapter.
+
+## 1.11.4 focus-notification fallback
+
+Edge工具栏弹窗持有焦点时，日历input.focus()/blur()可能不触发站点的菜单处理器。菜单未展开时补发DOM focus事件，并在真实选项点击后派发blur确认；继续通过真实日期单元格点击和输入值核验确认成功。逐字段失败阶段与记录编号只留在页面和返回结果，不写入持久存储。真实My97可选测试现在运行于MV3隔离环境，并模拟原生focus/blur通知受阻；旧1.11.2在同一测试中失败，新版通过。
