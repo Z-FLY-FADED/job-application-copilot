@@ -1,6 +1,6 @@
 {
   "name": "job-application-copilot",
-  "version": "1.10.0",
+  "version": "1.11.1",
   "private": true,
   "type": "module",
   "description": "Local-first job application workspace and browser autofill extension",
@@ -20,7 +20,7 @@
     "check:privacy": "node scripts/check-privacy.mjs",
     "verify": "npm test && npm run check:privacy",
     "package": "npm run build && node scripts/package.mjs",
-    "report": "node scripts/report-recognition.mjs"
+    "report": "node scripts/report-beisen.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

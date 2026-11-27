@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Beisen structural regression fixture</title>
+<style>li{min-height:30px;list-style:none}label{display:inline-block;width:140px}iframe{position:fixed;top:0;right:0;width:350px;height:350px;background:white} .menuSel{display:none} td{cursor:pointer} .invalid{color:#999}</style>
+<h2>基本信息</h2><label>姓名<input name="name"></label>
+<div id="resumeitems"></div><button id="submit" onclick="submitCount++">下一步</button>
+<script>
+window.submitCount=0;window.saveCount=0;window.dayClicks=0;window.yearPages=0;
+const list=document.querySelector('#resumeitems');
+const row=(label,html)=>`<li><label>${label}：</label>${html}</li>`;
+const select=(name,values,cls='')=>`<select name="${name}" id="${name}" class="${cls}"><option value="">请选择</option>${values.map(([value,label,disabled])=>`<option value="${value}" ${disabled?'disabled':''}>${label}</option>`).join('')}</select>`;
+const dates=(prefix,base)=>`<input type="hidden" name="${prefix}_${base}" value="hidden-original">${select(prefix+'_'+base+'_Year',Array.from({length:62},(_,i)=>[1970+i,1970+i]),'sel_date_year')}年${select(prefix+'_'+base+'_Month',Array.from({length:12},(_,i)=>[i+1,i+1]),'sel_date_month')}月`;
+const record=(group,html,hidden=false)=>{const r=document.createElement('div');r.className='form_container';r.id='RecruitmentPortal.'+group;if(hidden)r.style.display='none';r.innerHTML=`<div class="form_part"><div class="form_part_container columnone"><ul>${html}</ul><a onclick="saveCount++">保存</a><a>取消</a></div></div>`;list.append(r);return r;};
+for(let i=0;i<5;i++){
+ const id='03fd46e0-3e2b-4600-95f1-eebf803ad978'+(1600+i);
+ const r=record('Awards',row('奖项','<input class="mul_input" name="RecruitmentPortalAwards_AwardName">')+row('获奖级别',select('RecruitmentPortalAwards_AwardLevel',[[1,'班组级'],[2,'院校级'],[3,'县市级'],[4,'省区级'],[5,'国家级'],[6,'国际级']]))+row('获奖日期',`<input readonly class="mul_input Wdate" name="RecruitmentPortalAwards_extss_105350_459465281" id="${id}">`),i===0);
+ // The actual portal configures each UUID field from a separate inline script.
+ if(i===0){const config=document.createElement('script');config.type='text/plain';config.textContent=`$("#03fd46e0-3e2b-4600-95f1-eebf803ad978161011161011").click(function(){var options={dateFmt:"yyyy/MM/dd"};WdatePicker(options);});`;document.body.append(config);}
+ r.querySelector('.Wdate').onclick=e=>openCalendar(e.target);
+}
+function job(group,prefix,intern=false){return record(group,row('单位名称',`<input name="${prefix}_${intern?'PracticeCompanyName':'CompanyName'}">`)+(intern?'':row('职位名称',`<input name="${prefix}_JobTitle">`)+row('工作类型',select(prefix+'_extgzlx_105350_357108902',[[1631562938,'全职'],[1631562950,'兼职']])))+row(intern?'实习时间':'工作时间',dates(prefix,intern?'PracticeStartDate':'StartDate')+'至'+dates(prefix,intern?'PracticeEndDate':'EndDate')+`<span class="selNowDate"><label><input type="checkbox" name="${prefix}_${intern?'PracticeEndDate':'EndDate'}_ToNow">至今</label></span>`)+row(intern?'实习内容':'工作职责',`<textarea name="${prefix}_${intern?'PracticeContent':'JobDuty'}"></textarea>`));}
+job('Experience','RecruitmentPortalExperience');job('Experience','RecruitmentPortalExperience');job('PracticeExp','RecruitmentPortalPracticeExp',true);
+record('Project',row('项目名称','<input name="RecruitmentPortalProject_ProjectName">')+row('项目时间',dates('RecruitmentPortalProject','StartDate')+'至'+dates('RecruitmentPortalProject','EndDate'))+row('项目描述','<textarea name="RecruitmentPortalProject_ProjectDescribe"></textarea>')+row('项目成果','<textarea name="RecruitmentPortalProject_ProjectAchievement"></textarea>'));
+record('Education',row('学校名称','<input readonly name="RecruitmentPortalEducation_SchoolName" value="示例大学">')+row('学院名称','<input name="RecruitmentPortalEducation_CollegeName">')+row('教育时间',dates('RecruitmentPortalEducation','StartDate')+'至'+dates('RecruitmentPortalEducation','EndDate')));
+record('Family',row('家庭成员姓名','<input name="family-name">'));
+const frame=document.createElement('iframe');frame.style.display='none';document.body.append(frame);
+let target,year=2026,month=11,range=2021;
+function openCalendar(input){target=input;frame.style.display='block';year=2026;month=11;range=2021;render();}
+function render(){
+ const d=frame.contentDocument;d.body.innerHTML=`<div class="WdateDiv"><div id="dpTitle"><div class="menuSel MMenu"></div><input class="yminput" value="${month}"><div class="menuSel YMenu"></div><input class="yminput" value="${year}"></div><table class="WdayTable"><tbody><tr></tr></tbody></table><div id="dpControl"><input type="button" id="dpClearInput" value="清空"></div></div>`;
+ const ym=d.querySelector('.YMenu'),mm=d.querySelector('.MMenu');
+ const years=()=>{ym.innerHTML='<table><tr>'+Array.from({length:10},(_,i)=>`<td onmousedown="hide($d.yD);$d.yI.value=${range+i};$d.yI.blur();">${range+i}</td>`).join('')+'<td onmousedown="prev()">←</td><td onmousedown="next()">→</td></tr></table>';ym.querySelectorAll('td').forEach(td=>td.onmousedown=()=>{const t=td.textContent;if(t==='←'||t==='→'){range+=t==='←'?-10:10;yearPages++;years();}else{year=+t;render();}});};years();
+ mm.innerHTML='<table><tr>'+Array.from({length:12},(_,i)=>`<td onmousedown="hide($d.MD);$d.MI.value=${i+1};$d.MI.blur();">${i+1}月</td>`).join('')+'</tr></table>';
+ mm.querySelectorAll('td').forEach((td,i)=>td.onmousedown=()=>{month=i+1;render();});
+ ym.nextElementSibling.onclick=()=>ym.style.display='block';mm.nextElementSibling.onclick=()=>mm.style.display='block';
+ const tr=d.querySelector('.WdayTable tr');
+ for(let day=1;day<=31;day++){const td=d.createElement('td');td.setAttribute('onclick',`day_Click(${year},${month},${day});`);td.textContent=day;if(day===13){td.className='WdayInvalid';td.removeAttribute('onclick');}else td.onclick=()=>{dayClicks++;target.value=`${year}/${String(month).padStart(2,'0')}/${String(day).padStart(2,'0')}`;target.dispatchEvent(new Event('change',{bubbles:true}));frame.style.display='none';};tr.append(td);}
+ const adjacent=d.createElement('td');adjacent.setAttribute('onclick',`day_Click(${year},${month===12?1:month+1},27);`);adjacent.textContent='27';adjacent.onclick=()=>{throw Error('Adjacent month selected');};tr.append(adjacent);
+ d.querySelector('#dpClearInput').onclick=()=>{target.value='';frame.style.display='none';};
+}
+document.addEventListener('click',e=>{if(e.target.matches('li > label'))frame.style.display='none';});
+</script>

@@ -6,6 +6,17 @@
 
 本仓库同时保留原有「职投台」网页助手，用于岗位整理、简历画像、投递队列和记录导出。网页助手与浏览器插件分别保存资料，不会自动互相导入。界面保持中文。
 
+## 1.11.1：北森／智招聘获奖与经历表单
+
+- 按重复记录容器识别“奖项、获奖级别、获奖日期”，隐藏模板不占记录编号；已有名称可锚定对应资料。
+- 支持工作、实习、项目及教育经历的原生年月下拉组；保留部分已填写日期，支持整组撤销。
+- My97只读获奖日期通过年份、月份、日期菜单选择；要求完整年月日，只有年月时提示补充准确日期。
+- 网页“继续添加”克隆日期控件后，按同一字段UUID归属读取原日历配置，支持动态数字后缀；不借用其他日期字段的格式。
+- 工作与实习分栏时只匹配类型明确的资料。新增可选“工作类型”，旧备份可继续导入；不存在的选项不自动替代。
+- 先在网页展开或添加记录，再点击识别。填后核对并保存各条记录；本适配不自动保存或下一步。
+
+本版175项本地检查通过，其中24项为按实际页面结构重建的北森专项测试。真实网页已检查结构和日期格式，后台保存与受理不在本次验证范围。
+
 ## 1.10.0：开源调研后的功能补全
 
 - React Select式组合框可读取独立选中值，支持动态关联菜单、portal、不可搜索模式与可清空控件的撤销。
@@ -18,7 +29,7 @@
 
 ## 安装插件
 
-1.10.0可从成功的[自动构建](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml)下载 `jobfill-extension`，或按下列命令构建。上方1.8.0发布链接保留作旧版下载，不包含本版新增能力。
+1.11.1可从成功的[自动构建](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml)下载 `jobfill-extension`，或按下列命令构建。上方1.8.0发布链接保留作旧版下载，不包含本版新增能力。
 
 如需从源码构建，准备 Node.js 22 或更新版本及 npm。运行浏览器测试还需要 Playwright Chromium。
 
@@ -41,7 +52,7 @@ npm run build
 npm run package
 ```
 
-生成 `releases/jobfill-extension-1.10.0.zip` 和SHA-256文件。压缩包只含可安装扩展，不包含个人资料、浏览器状态或开发依赖。成功的GitHub Actions运行也提供 `jobfill-extension` 构建产物。
+生成 `releases/jobfill-extension-1.11.1.zip` 和SHA-256文件。压缩包只含可安装扩展，不包含个人资料、浏览器状态或开发依赖。成功的GitHub Actions运行也提供 `jobfill-extension` 构建产物。
 
 ## 原网页助手
 
@@ -55,7 +66,7 @@ npx playwright install chromium
 npm run verify
 ```
 
-`verify`会构建扩展、运行9组检查，再检查待入库文件。151项本地检查覆盖32项真实插件/API/界面流程、原有平台与识别回归，以及18项真实组件和停止流程检查。测试使用独立浏览器与虚构资料。
+`verify`会构建扩展、运行10组检查，再检查待入库文件。175项本地检查覆盖32项真实插件/API/界面流程、原有平台与识别回归，以及18项真实组件和停止流程检查。测试使用独立浏览器与虚构资料。
 
 组件测试使用React/React DOM 19.3.1、React Select 5.10.2和Inputmask 5.0.10。结果见[本版记录](docs/TEST_REPORT.zh-CN.md)，历史验证见[1.8.0](docs/TEST_REPORT-v1.8.0.zh-CN.md)和[1.9.0](docs/TEST_REPORT-v1.9.0.zh-CN.md)。本地组件/表单验证不代表所有招聘平台的后台保存或最终受理。
 
@@ -75,7 +86,7 @@ npm run verify
 ```text
 src/extension/
   content/core/          DOM、控件、填写/撤销状态
-  content/adapters/      Moka、MoSeeker、AAC/ATSX
+  content/adapters/      Moka、MoSeeker、AAC/ATSX、北森/智招聘
   content/submission.js  独立提交检查与防重
   shared/               资料、匹配、文本规则和注入配置
   ui/                   弹窗与资料页逻辑

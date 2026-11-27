@@ -18,7 +18,8 @@ const aliases = {
   projectName:['项目名称','projectname'],role:['担任角色','项目角色','项目中职责','role'],projectDescription:['项目描述','项目内容','项目成果','项目职责','projectdescription'],details:['在校经历','教育补充'],
   college:['学院名称','学院'],gpa:['成绩(GPA)','GPA','平均绩点'],ranking:['专业排名'],overseas:['是否为中国境外留学经历'],
   acceptCityAdjustment:['是否可接受工作城市调剂','是否接受城市调剂'],internshipAvailable:['是否可实习'],studyMode:['学习形式','学习方式','培养方式','培养模式','全日制/非全日制','fullparttime','studytype','modeofstudy'],jobSource:['最初从何处了解到该校招职位信息','职位信息来源'],language:['最高通过以下哪种语言等级考试（优选小语种）'],languageLevel:['英语等级','英语水平'],languageScore:['英语等级成绩'],
-  awardName:['奖项名称','获奖名称','荣誉名称','奖励名称','awardname','honorname'],awardDate:['获奖时间','获奖日期','颁奖时间','颁发时间','awarddate'],
+  awardName:['奖项','奖项名称','获奖名称','荣誉名称','奖励名称','awardname','honorname'],awardDate:['获奖时间','获奖日期','颁奖时间','颁发时间','awarddate'],
+  employmentType:['工作类型','用工类型','employmenttype'],
   grade:['奖项等次','获奖等次','获奖等级','奖励等级','awardgrade'],level:['奖项级别','获奖级别','奖励级别','荣誉级别','awardlevel'],issuer:['颁发单位','颁奖单位','发证单位','授予单位','issuer'],awardDescription:['奖项说明','奖项描述','获奖说明','获奖描述','awarddescription'],ongoing:['至今'],
   awardsSummary:['获奖情况','获奖经历','奖励情况','荣誉奖励','荣誉奖项','所获荣誉','荣誉及奖励','荣誉与奖励','awards','honors'],status:['就读状态','在职状态','在读状态','毕业状态'],
   campusRoleName:['在校职务名称','在校职务','校内职务','校园职务','学生职务'],campusRoleDescription:['在校职务描述','任职描述','职务描述','在校工作描述']
@@ -47,7 +48,7 @@ const extended={
 };
 for(const [key,names] of Object.entries(extended))aliases[key]=[...(aliases[key]||[]),...names];
 export function suggest(field, all) {
-  if(field.recordAmbiguous)return '';
+  if(field.recordAmbiguous||field.autoMatch===false)return '';
   const raw = [...new Set((field.labels||[]).flatMap(s=>[primaryLabel(s),labelMeaning(s)]).map(normalize).filter(Boolean))];
   const autocomplete={name:'name',email:'email',tel:'phone','tel-national':'phone','bday':'birthDate','address-level2':'city','street-address':'address','address-line1':'address',organization:'company','organization-title':'title',url:'website'};
   const token=String(field.autocomplete||'').trim().split(/\s+/).pop();
@@ -89,11 +90,24 @@ export function suggest(field, all) {
     // Repeated records require an explicit section number; never replicate the first entry across all rows.
     if(['education','experience','projects','awards','campusRoles'].includes(group)) {
       let wanted = field.recordIndex;
+      if(group==='experience'&&field.experienceCategory&&field.experienceSplit){
+        const indices=[...new Set(all.filter(e=>e.key.startsWith('experience.')).map(e=>Number(e.key.split('.')[1])))].sort((a,b)=>a-b);
+        const category=i=>{
+          const value=k=>all.find(e=>e.key===`experience.${i}.${k}`)?.value||'';
+          if(/实习|intern/i.test([value('employmentType'),value('title'),value('status')].join(' ')))return 'internship';
+          return /全职|兼职|正式|full.?time|part.?time/i.test(value('employmentType'))?'employment':'';
+        };
+        const selected=indices.filter(i=>category(i)===field.experienceCategory);
+        wanted=selected[field.recordIndex];
+        if(wanted===undefined)continue;
+      }
       if(field.recordAnchor?.value){
         const anchor=field.recordAnchor;
         const hits=all.filter(e=>e.key.startsWith(group+'.')&&e.key.endsWith('.'+anchor.field)&&normalize(e.value)===normalize(anchor.value));
         if(hits.length!==1)continue;
-        wanted=Number(hits[0].key.split('.')[1]);
+        const anchored=Number(hits[0].key.split('.')[1]);
+        if(group==='experience'&&field.experienceCategory&&field.experienceSplit&&anchored!==wanted)continue;
+        wanted=anchored;
       }
       if(wanted!==null && wanted!==undefined) {if(Number(index)!==wanted) continue;}
       else if(Number(index)!==0) continue;

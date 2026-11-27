@@ -5,6 +5,7 @@ import { FIELD_SELECTOR, isCombo, isRichText, controlState } from './types.js';
 import { chooseCombo, restoreCombo } from './combobox.js';
 import { sameWrittenValue, occupied } from './validation.js';
 import { markWritten, clearWritten } from './feedback.js';
+import { beisenRecord } from '../adapters/beisen-dom.js';
 
 export function createEngine() {
   let nodes = new Map(), last = [], lastUrl = '', serial = 0, scanId = '', scanUrl = '',scanRoots=[];
@@ -16,7 +17,7 @@ export function createEngine() {
       if(depth>8 || fields.length>=300) {truncated=true;return;}
       for(const el of root.querySelectorAll(FIELD_SELECTOR)) {
         if(fields.length>=300) {truncated=true;break;}
-        if(!eligible(el)) continue;
+        if(beisenRecord(el)||!eligible(el)) continue;
         if(el.type==='radio'){const first=radios(el)[0];if(seenRadios.has(first))continue;seenRadios.add(first);}
         const labelList=labels(el), info=section(el), id=String(fields.length);
         const signature=JSON.stringify([path,el.tagName,el.type,el.id,el.name,labelList,info.context]);

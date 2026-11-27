@@ -55,6 +55,7 @@ async function scan() {
   render(mappings.find(m=>m.scope===snapshot.scope)?.pairs);
   const warnings=[];
   if(snapshot.adapter==='Moka')warnings.push('已识别 Moka：支持真实选项选择、拆分年月和多段经历。可先“补齐经历表格”；联动产生新字段后再次识别。');
+  if(snapshot.adapter==='北森 / 智招聘')warnings.push('已识别北森／智招聘：请先在网页展开或添加需填写的记录，再识别。获奖日期需准确到日；仅有年月会留空提示。工作与实习分栏时，类型明确的资料才自动匹配；填写后请核对并在网页保存各条记录。');
   if(!all.some(e=>e.value.trim())) warnings.push('请先点击“编辑资料”保存你的求职信息。');
   if(!snapshot.fields.length) warnings.push('没有发现可填写字段。请展开申请表后重试；自定义下拉框暂需手动选择。');
   if(snapshot.blockedFrames)warnings.push(`有 ${snapshot.blockedFrames} 个内嵌页面无法访问或尚未就绪，可将表单单独打开后重试。`);

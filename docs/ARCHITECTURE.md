@@ -10,7 +10,7 @@ flowchart LR
   UI --> Matching[Semantic matching]
   UI --> Content[Injected scripts]
   Content --> Core[DOM + controls + scan/fill/undo]
-  Content --> Adapters[Moka / MoSeeker / AAC]
+  Content --> Adapters[Moka / MoSeeker / AAC / Beisen]
   Adapters --> Core
   Content --> Submit[Separate submission checks]
   Build[Local esbuild] --> Package[dist/extension]
@@ -50,3 +50,9 @@ The generic core adds control type/value helpers and linked-combobox selection/u
 最外层session.js统一管理活动填写/停止，阻止并发填写或扫描。通用与专用适配器检查同一个会话标志；Moka完成已开始日期组后停止。feedback.js管理成功边框，validation.js仅在电话字段允许格式等价。types.js的选中值与搜索状态分别读取。必填统计只覆盖明确标注且已识别的字段。
 
 The outer session wrapper owns cancellation and mutual exclusion. Adapters share the same operation flag; started Moka dates complete before stopping. Feedback marks verified fields, while format equivalence is limited to phone controls. Selected values and search state are read separately. Required counts cover explicitly marked, recognized fields only.
+
+## 1.11.0 Beisen / Zhiye records
+
+`beisen-dom.js`识别重复ID的RecruitmentPortal记录边界，通用引擎跳过这些记录内控件；`beisen.js`将专用字段与通用扫描结果合并，其他页面继续转发到原适配器。只读My97日期通过同源日历iframe的真实菜单操作。年月下拉按逻辑日期组验证并撤销，保留部分已填值；隐藏同步字段由网站自身事件处理。未匹配的精度、类型与独立项目成果不自动推断。
+
+The Beisen wrapper combines dedicated record descriptors with generic fields while preserving the existing adapters on other pages. Native date pairs are verified and undone as groups; My97 dates use the same-origin calendar UI. Hidden synchronization fields are left to website event handlers. The optional employment-type profile field preserves import compatibility. Record saves, final submissions and backend acceptance remain outside this adapter.

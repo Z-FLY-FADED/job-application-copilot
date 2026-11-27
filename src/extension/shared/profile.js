@@ -12,7 +12,7 @@ export const basics = [
 ];
 export const groups = [
   {key:'education', title:'教育经历', fields:[['school','学校名称'],['major','专业名称'],['degree','学历'],['startDate','入学时间','month'],['endDate','毕业时间','month'],['status','就读状态'],['studyMode','学习形式'],['college','学院名称'],['gpa','成绩(GPA)'],['ranking','专业排名'],['overseas','是否为中国境外留学经历'],['details','教育补充 / 在校经历','textarea']]},
-  {key:'experience', title:'工作 / 实习经历', fields:[['company','公司名称'],['title','职位名称'],['startDate','开始时间','month'],['endDate','结束时间','month'],['status','在职状态'],['description','工作内容 / 业绩','textarea']]},
+  {key:'experience', title:'工作 / 实习经历', fields:[['company','公司名称'],['title','职位名称'],['employmentType','工作类型（全职 / 兼职 / 实习）'],['startDate','开始时间','month'],['endDate','结束时间','month'],['status','在职状态'],['description','工作内容 / 业绩','textarea']]},
   {key:'projects', title:'项目经历', fields:[['name','项目名称'],['role','担任角色'],['startDate','开始时间','month'],['endDate','结束时间','month'],['description','项目描述 / 成果','textarea']]},
   {key:'awards', title:'获奖经历', limit:80, fields:[['name','奖项名称'],['date','获奖时间'],['grade','奖项等次'],['level','奖项级别'],['issuer','颁发单位'],['description','奖项说明','textarea']]},
   {key:'campusRoles',title:'在校职务',fields:[['name','在校职务名称'],['startDate','开始时间'],['endDate','结束时间'],['description','在校职务描述','textarea']]}

@@ -1,6 +1,6 @@
-# 1.10.0 开源调研后功能补全测试
+# 1.11.1 北森／智招聘适配测试
 
-日期：2026-11-23。151/151项本地检查通过，包含32项真实插件/API/界面检查、18项真实组件与停止检查，以及原有平台、通用格式和识别回归。环境：Windows、Chromium 148.0.7778.96、独立浏览器配置、本机HTTP页面；所有资料为虚构资料。
+日期：2026-11-27。175/175项本地检查通过。环境：Windows、Chromium 148.0.7778.96、独立浏览器配置、本机HTTP页面。测试使用虚构资料。
 
 | 套件 | 通过数 |
 | --- | --- |
@@ -13,46 +13,51 @@
 | 原网页助手 | 3 / 3 |
 | 广泛识别回归 | 16 / 16 |
 | 真实组件与停止流程 | 18 / 18 |
+| 北森/智招聘 | 24 / 24 |
 
-## 新增检查
+## 本次修复
 
-- 真实React Select可搜索与不可搜索控件识别，支持aria-readonly选择模式。
-- 真实React Select动态关联portal菜单、独立选中值和空搜索框正确核验。
-- 成功提示标记位于可见组合控件外框。
-- 已选值独立于搜索框时仍默认保留。
-- 真实可清空React Select通过键盘清除撤销并移除标记。
-- 真实不可搜索React Select通过键盘展开并匹配中英文选项。
-- 已有React Select显式覆盖后可恢复原选择。
-- 预览后的组合控件搜索编辑受保护。
-- 真实Inputmask电话格式化保留原号码，并通过网页pattern校验。
-- 手动修改清除填写标记，撤销不覆盖新号码。
-- 格式未被网页接受的电话不计成功且不标记。
-- 电话格式等价规则不扩大到普通编号。
-- 原生/ARIA必填与网页无效状态识别。
-- 停止填写保留已填项并停止后续字段，阻止并发扫描/重复填写。
-- 停止后的填写可撤销，下一次填写正常恢复。
-- 真实组件流程不提交申请且不勾选协议。
-- Moka停止时完成已开始的复合日期，后续项目字段保持空白。
-- 专用AAC适配同样响应停止，不继续填后续字段。
+按RecruitmentPortal记录容器区分重复ID表单和隐藏模板，补充奖项字段；获奖级别选择真实下拉项。工作、实习、项目和教育日期将四个原生年月控件视为起止两组，部分已填值受到保护。只读My97获奖日期通过同源日历iframe的年份、月份、日期菜单操作，撤销使用清空入口。新增控件动态数字后缀时，严格按同一字段UUID识别原日历绑定配置；专项测试复现了实站克隆后编号与配置不一致的情形。不能从只有年月的资料补造获奖日。
 
-实际插件预览另验证匹配/必填统计、停止按钮及停止后状态恢复。既有广泛识别套件的16项也全部通过。
+工作与实习并列出现时，只自动映射类型明确的资料；可选工作类型字段兼容旧备份。独立项目成果不自动复用项目描述。保留原有平台、通用控件、取消、已有内容保护及撤销行为；不改写个人资料。
 
-## 范围与方法
+## 北森专项检查
 
-真实MV3扩展/API/界面检查扩展到32项。组件套件使用React/React DOM 19.3.1、React Select 5.10.2和Inputmask 5.0.10实际运行，加载完整五脚本链，验证独立已选值、动态portal菜单、电话格式、真实选项点击、撤销和停止。第三方组件是测试依赖，不在可安装扩展中。
+- 四条重复ID获奖记录分别编号，隐藏模板不占序号。
+- 识别只读获奖日历，将四个年月下拉组合成起止两项。
+- 完整注入链重复注入不会重置预览、会话和适配器。
+- 奖项、获奖日期、获奖级别匹配对应记录资料。
+- 工作与实习分栏匹配明确类型，项目描述不复制到独立项目成果。
+- 四项奖名和级别自动填入，只有年月的三项日期保留并提示补日。
+- 克隆控件UUID数字后缀变化后仍读取原日期格式，通过年月日菜单选择，避开相邻月同日。
+- 国家、院校、省区、县市级别通过实际选项提交。
+- 撤销经日历清空入口和原生下拉恢复原值。
+- 年份菜单跨十年翻页并正确选择闰日。
+- 无效日期、年份和缺失精度不写入日历。
+- 日历禁用日期不写入，也不强改readonly值。
+- 工作单位、职位、职责、工作类型和四个年月下拉接受值。
+- 未强写隐藏同步字段，也未串到第二条工作记录。
+- 默认保留已有单位、职责及年月内容。
+- 组合年月整组撤销到原来的空选项。
+- 只填了年份的部分日期也作为已有内容保护。
+- 网页没有实习选项时不替代为全职或兼职。
+- 预览后用户修改受到保护，显式覆盖也不例外。
+- 至今只作用于本条经历，阻止冲突结束日期，且可撤销。
+- 记录重排后拒绝使用旧预览写入错误条目。
+- 非北森记录内普通字段继续使用原引擎填写与撤销。
+- 识别、填写、撤销均未保存条目、下一步或提交申请。
+- 需要手动展开或添加记录，专用适配不盲点其他区块继续添加。
 
-保留原有资料结构、界面流程及专用平台适配；未改写个人资料。关联下拉只消费自身aria-controls/aria-owns指向的唯一listbox中的真实选项，缺失或重复时跳过；搜索词本身不算完成选择。富文本按纯文字写入，撤销检查内容和格式是否被用户修改。
+## 实站检查与边界
 
-新增成功填写边框、手动修改/撤销清除边框、电话字段格式等价与网页validity核验，以及停止会话。Moka停止时完成已开始的复合日期组；其他后续字段保持原状。明确的必填/无效状态用于预览提示，不替代提交条件检查。
+通过已连接浏览器只读检查当前申请页的记录结构、原生选项、拆分年月和My97日期格式。真实网页要求获奖日期到日，类型菜单提供全职和兼职；按实际结构建立本地回归表单。本地日历为结构及交互模拟，不是第三方日历库本体。
 
-## 限制
+本次未保存或提交真实申请，未验证网站后台接受结果。用户需先在网页展开或添加条目，再识别并核对填写；本版不自动点击北森每条保存、继续添加、下一步或提交。未知日历格式、跨域日历、未提供的日期精度、类型和独立成果应手动确认。公开仓库不包含真实表单快照或个人资料。
 
-这是本地重建表单验证，本次未向真实招聘网站投递。原有专用平台适配继续优先接管其页面；新增能力主要扩展通用层，不能据此声称完整适配Workday、Greenhouse或其他新平台。未关联菜单、自绘多选/树/日历、跨域或关闭Shadow DOM、附件、协议和验证码仍需按页面处理。异步120毫秒复查不能代替网站后台保存/受理结果。
-
-截图与逐项结果保存在Git忽略的artifacts/current；公开仓库只包含虚构表单与测试代码。[1.8.0历史记录](TEST_REPORT-v1.8.0.zh-CN.md)保留供查阅，不将旧版等价结论套用于新增行为。
-
-调研来源、实际阅读blob与功能对应见[本版开源调研](OPEN_SOURCE-v1.10.0.zh-CN.md)。历史验证另见[1.9.0记录](TEST_REPORT-v1.9.0.zh-CN.md)。
+原有151项测试全部回归通过；其中真实MV3插件/API/界面检查使用当前构建，组件和各平台套件覆盖既有行为。本版另用完整六脚本链执行北森专项检查。测试日志和逐项JSON在Git忽略的artifacts/current。运行npm run verify、npm run report可复测并生成报告。
 
 ## English
 
-All 151 local checks passed, including 32 real extension/API/UI checks and 18 real-component/cancellation checks. React Select and Inputmask run as pinned development-only integration fixtures. Verified selected-value handling, dynamic menus, phone masks, feedback and stopping/undo. Fixtures are fictional; dedicated adapters retain priority. These results do not establish complete support or server-side acceptance on every live recruiting platform.
+All 175 local checks passed, including 24 Beisen/Zhiye structural regressions and all 151 previous checks. Verified repeated record ownership, native year/month pairs, calendar selection and clearing, existing-value protection, undo, and explicit internship/employment routing. The local calendar is a structural interaction simulation, not the upstream library. The live page was inspected without saving or submitting; these results do not establish backend persistence or application acceptance. Month-only dates require the actual day before filling a day-precision award calendar.
+
+Historical reports: [1.10.0](TEST_REPORT-v1.10.0.zh-CN.md), [1.9.0](TEST_REPORT-v1.9.0.zh-CN.md), [1.8.0](TEST_REPORT-v1.8.0.zh-CN.md).

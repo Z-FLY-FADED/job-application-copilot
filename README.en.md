@@ -6,6 +6,17 @@ A browser extension that maps locally stored profiles to job application fields.
 
 The repository retains the original **职投台** web workspace for job organization, resume summaries, application queues and exports. The web workspace and extension use separate browser storage; profiles are not automatically shared. The application UI remains Chinese.
 
+## Version 1.11.1 — Beisen / Zhiye awards and experience
+
+- Scope repeated awards by their record containers, ignoring hidden templates and anchoring populated records by name.
+- Fill native year/month pairs for work, internship, project and education records. Preserve partially completed dates and undo each pair together.
+- Select My97 award dates through the actual calendar menus. A day is required; month-only source dates remain blank with a precise explanation.
+- Resolve calendar configuration for cloned controls whose UUID gains a numeric suffix, scoped to the same field instead of neighboring date controls.
+- Keep explicit internships separate from employment when both sections exist. An optional employment-type field is backward compatible with older backups; unavailable options are never substituted.
+- Expand or add records on the website before scanning. Review and save records on the website after filling; this adapter does not save or advance the application.
+
+All 175 local checks passed, including 24 Beisen structural regression checks. The live page was inspected for markup and date formats; backend persistence and application acceptance were not tested.
+
 ## Version 1.10.0 — Source-informed improvements
 
 - Read committed values separately from React Select search text; support dynamic portal menus, non-searchable controls and undo of clearable selections.
@@ -18,7 +29,7 @@ Reviewed React Select, Inputmask, Folio and philform: [sources and implementatio
 
 ## Install the extension
 
-For 1.10.0, download `jobfill-extension` from a successful [workflow run](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml), or build from source below. The 1.8.0 release link above is retained for older downloads and does not include the new recognition features.
+For 1.11.1, download `jobfill-extension` from a successful [workflow run](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml), or build from source below. The 1.8.0 release link above is retained for older downloads and does not include the new recognition features.
 
 To build from source, install Node.js 22 or newer and npm. Browser tests also require Playwright Chromium.
 
@@ -41,7 +52,7 @@ For an existing installation, export a backup, copy the new build over the **ori
 npm run package
 ```
 
-Produces `releases/jobfill-extension-1.10.0.zip` and a SHA-256 file. The ZIP contains only the extension, with no personal profiles, browser state or development dependencies. A successful GitHub Actions run also provides a `jobfill-extension` artifact.
+Produces `releases/jobfill-extension-1.11.1.zip` and a SHA-256 file. The ZIP contains only the extension, with no personal profiles, browser state or development dependencies. A successful GitHub Actions run also provides a `jobfill-extension` artifact.
 
 ## Original web workspace
 
@@ -55,7 +66,7 @@ npx playwright install chromium
 npm run verify
 ```
 
-`verify` builds the extension, runs nine suites and checks repository candidates for private data. All 151 local checks passed, including 32 real extension/API/UI checks and 18 real-component and cancellation checks, plus the platform/recognition regressions.
+`verify` builds the extension, runs ten suites and checks repository candidates for private data. All 175 local checks passed, including 32 real extension/API/UI checks and 18 real-component and cancellation checks, plus the platform/recognition regressions.
 
 Integration fixtures pin React/React DOM 19.3.1, React Select 5.10.2 and Inputmask 5.0.10. See the [current report](docs/TEST_REPORT.zh-CN.md) and historical [1.8.0](docs/TEST_REPORT-v1.8.0.zh-CN.md)/[1.9.0](docs/TEST_REPORT-v1.9.0.zh-CN.md) reports. Tests use fictional data and isolated local forms/components; they do not establish live website persistence or application acceptance.
 
@@ -75,7 +86,7 @@ Test output is written to the ignored `artifacts/` directory. `JOBFILL_BROWSER` 
 ```text
 src/extension/
   content/core/          DOM, controls, fill/undo state
-  content/adapters/      Moka, MoSeeker, AAC/ATSX
+  content/adapters/      Moka, MoSeeker, AAC/ATSX, Beisen/Zhiye
   content/submission.js  Separate submission checks and duplicate prevention
   shared/               Profile schema, matching, text rules, injection configuration
   ui/                   Popup and profile editor

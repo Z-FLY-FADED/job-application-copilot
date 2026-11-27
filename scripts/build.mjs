@@ -22,6 +22,7 @@ const entries = {
   'adapters.js': ['content/adapters/moka.js', 'iife'],
   'moseeker.js': ['content/adapters/moseeker.js', 'iife'],
   'aac.js': ['content/adapters/aac.js', 'iife'],
+  'beisen.js': ['content/adapters/beisen.js', 'iife'],
   'submit.js': ['content/submission.js', 'iife'],
   'popup.js': ['ui/popup.js', 'esm'],
   'options.js': ['ui/options.js', 'esm'],
