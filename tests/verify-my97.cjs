@@ -3,8 +3,8 @@ const {browserOptions,artifact}=require('./helpers.cjs'); const root=path.resolv
 const check=name=>{passed.push(name);console.log('PASS',name);};
 (async()=>{
  server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname.startsWith('/date_picker/')){const file=path.resolve(assets,url.pathname.slice(13));if(!file.startsWith(assets+path.sep)||!fs.existsSync(file)){res.statusCode=404;return res.end();}res.setHeader('content-type',file.endsWith('.css')?'text/css':'text/javascript');return res.end(fs.readFileSync(file));}
- res.setHeader('content-type','text/html;charset=utf-8');let html=fs.readFileSync(path.join(root,'tests/fixtures/beisen-fixture.html'),'utf8');html='<script src="/date_picker/WdatePicker.js"></script>'+html+`<script>
- document.querySelectorAll('iframe').forEach(e=>e.remove());document.querySelectorAll('input.Wdate').forEach(e=>e.onclick=function(){WdatePicker({dateFmt:'yyyy/MM/dd',lang:'zh-cn'});});
+ res.setHeader('content-type','text/html;charset=utf-8');const format=url.searchParams.get('mode')==='month'?'yyyy/MM':'yyyy/MM/dd';let html=fs.readFileSync(path.join(root,'tests/fixtures/beisen-fixture.html'),'utf8').replaceAll('yyyy/MM/dd',format);html='<script src="/date_picker/WdatePicker.js"></script>'+html+`<script>
+ document.querySelectorAll('iframe').forEach(e=>e.remove());document.querySelectorAll('input.Wdate').forEach(e=>e.onclick=function(){WdatePicker({dateFmt:'${format}',lang:'zh-cn'});});
  // Model missing native focus notifications while an extension toolbar popup owns focus.
  window.suppressedCalendarFocus=0;const guarded=new WeakSet();
  function guard(){for(const frame of document.querySelectorAll('iframe')){const d=frame.contentDocument;if(!d||guarded.has(d))continue;guarded.add(d);for(const type of ['focus','blur'])d.addEventListener(type,e=>{if(e.isTrusted&&e.target.matches('#dpTitle input')){window.suppressedCalendarFocus++;e.stopImmediatePropagation();}},true);frame.addEventListener('load',guard);}}
@@ -21,6 +21,10 @@ const check=name=>{passed.push(name);console.log('PASS',name);};
  r=await fill(1,'2023-11-20');assert.equal(r.filled,1);assert.equal(await page.locator('input.Wdate').filter({visible:true}).nth(1).inputValue(),'2023/11/20');assert.equal(await page.locator('input.Wdate').filter({visible:true}).nth(0).inputValue(),'2022/05/27');check('真实日历连续填写两条克隆奖项，正确切换字段且不串日期');
  r=await fill(2,'2024-11');assert.equal(r.filled,0);assert(r.skipped.some(s=>s.includes('完整年月日')));check('真实日历缺少获奖日时留空，未借用当前日期');
  r=await engine('undo');assert.equal(r.restored,1);assert.equal(await page.locator('input.Wdate').filter({visible:true}).nth(1).inputValue(),'');check('真实My97清空按钮撤销最近一次日期填写');
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?mode=month');await worker.evaluate(tabId=>chrome.scripting.executeScript({target:{tabId},files:['engine.js','adapters.js','moseeker.js','aac.js','beisen.js','submit.js']}),tabId);
+ r=await fill(0,'2024-02-29');assert.equal(r.filled,1);assert.equal(await page.locator('input.Wdate').filter({visible:true}).nth(0).inputValue(),'2024/02');check('真实My97月模式将完整日期按年月写入，不点击不存在的日期格');
+ r=await fill(1,'2023-11');assert.equal(r.filled,1);assert.equal(await page.locator('input.Wdate').filter({visible:true}).nth(1).inputValue(),'2023/11');check('真实My97月模式接受仅年月资料，通过组件选择并确认');
+ r=await engine('undo');assert.equal(r.restored,1);assert.equal(await page.locator('input.Wdate').filter({visible:true}).nth(1).inputValue(),'');check('真实My97月模式支持清空撤销');
  assert.equal(await page.evaluate(()=>saveCount+submitCount),0);check('真实组件测试未保存或提交任何记录');
  fs.writeFileSync(artifact('real-my97-test-results.json'),JSON.stringify({date:'2026-11-27',extensionVersion:JSON.parse(fs.readFileSync(path.join(ext,'manifest.json'))).version,browser:browser.browser().version(),component:'My97 DatePicker 4.8 Beta3 in MV3 isolated world',checks:passed},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server?.close();});

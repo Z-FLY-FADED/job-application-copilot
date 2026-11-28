@@ -20,12 +20,15 @@ flowchart LR
 | --- | --- | --- |
 | DOM | `src/extension/content/core/dom.js` | 标签、可编辑性、分组、值写入和事件 / labels, eligibility, grouping and events |
 | 控件 / Controls | `src/extension/content/core/controls.js` | 日期、单选、下拉和约束 / dates, radio/select and validation |
+| 日期 / Dates | `src/extension/content/core/dates.js` | 目标控件格式、精度推断与转换 / requested format, precision inference and conversion |
+| 增行 / Records | `src/extension/content/core/records.js` | 分区添加入口、已有记录计数、进度验证与停止 / scoped Add controls, counting, progress verification and cancellation |
 | 会话 / Session | `src/extension/content/core/engine.js` | 预览身份、扫描快照、填写和撤销 / snapshot identity, scan, fill and undo |
 | 平台 / Platforms | `src/extension/content/adapters/` | 平台控件与增行 / platform controls and repeated records |
 | 提交 / Submission | `src/extension/content/submission.js` | 必填、预览/确认、防重 / required checks, preview/confirmation and duplicate prevention |
 | 资料 / Profile | `src/extension/shared/profile.js` | 定义、清洗、增量合并、存储 / definitions, cleaning, merging and storage |
 | 匹配 / Matching | `src/extension/shared/matching.js` | 别名、上下文和显式标签 / aliases, context and explicit semantics |
 | 界面 / UI | `src/extension/ui/` + `public/extension/` | 原界面、资料编辑与预览 / existing UI, editor and preview |
+| 安装 / Setup | `installer/` + `scripts/build-installer.mjs` | 原生离线文件准备、备份、回滚与浏览器安装引导 / native offline preparation, backups, rollback and browser setup guidance |
 
 构建时由`package.json`注入版本号；输出继续使用原文件名、`globalThis.__jobFill`接口及`schema.js`导出。适配器包装该接口并保留重复注入状态。
 

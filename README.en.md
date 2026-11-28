@@ -1,10 +1,31 @@
 # Job Application Copilot · 求职快填
 
-[简体中文](README.md) · **English** · [v1.8.0 release](https://github.com/Z-FLY-FADED/job-application-copilot/releases/tag/v1.8.0) · [Verification workflow](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml) · [Architecture](docs/ARCHITECTURE.md) · [Test report](docs/TEST_REPORT.zh-CN.md)
+[简体中文](README.md) · **English** · [Latest release](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest) · [Verification workflow](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml) · [Architecture](docs/ARCHITECTURE.md) · [Test report](docs/TEST_REPORT.zh-CN.md)
+
+**[⬇ Download Windows setup helper](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest/download/JobFill-Setup.exe)** · **[Download extension ZIP](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest/download/jobfill-extension.zip)** · [Windows offline bundle](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest/download/jobfill-windows.zip) · [Checksums](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest/download/SHA256SUMS.txt)
+
+Run the Windows helper to prepare the extension and open browser setup. No Node.js or administrator access is needed. **The first installation still requires Developer mode and Load unpacked confirmation in the browser.** Select the original unpacked directory when updating, then reload the extension. See the [setup steps](installer/INSTALL.en.txt).
 
 A browser extension that maps locally stored profiles to job application fields. Preview the mappings, fill personal information and education, internship, project, award and campus-role records, then review the website. It supports undo, existing-value protection and separate submission checks for supported entry points.
 
 The repository retains the original **职投台** web workspace for job organization, resume summaries, application queues and exports. The web workspace and extension use separate browser storage; profiles are not automatically shared. The application UI remains Chinese.
+
+## Version 1.13.0 — Direct downloads and Windows setup
+
+- Stable latest-release download links and an offline helper with the extension embedded.
+- SHA-256/version validation, backups of replaced files, rollback on write failure and preservation of unrelated local files.
+- A stable default directory with the option to select an existing installation; copy the path and open browser setup, leaving final loading confirmation to the user.
+- GitHub Actions verifies and publishes the helper, extension ZIP, Windows bundle and checksums. Personal profiles are excluded.
+
+## Version 1.12.0 — Date precision and automatic record creation
+
+- Adapt full profile dates to the year, month or day precision requested by native controls, format attributes, placeholders, date patterns and field length. The preview shows the formatted value.
+- Support both month-only and full-date My97 calendars through their menus and confirmation controls, with undo.
+- Fill first attempts to create missing project, award and other resume records, rescans the page, then maps and fills the new controls. This also works when a section initially contains only an Add button. The separate prepare button remains available.
+- Recognize Chinese and English Add controls and Beisen's flat Continue adding sections. Count existing records, avoid duplicate additions and allow cancellation. Ambiguous controls, unresponsive buttons and one-record-at-a-time dialogs produce explicit notices.
+- All 189 standard checks and nine real My97 component checks passed using isolated Chromium profiles and synthetic data. See the [test report](docs/TEST_REPORT.zh-CN.md).
+
+The extension reuses the dates stored in the profile; it does not generate a different random date on every fill. Review the page and save individual records when required. Permissions and local profile storage remain unchanged.
 
 ## Version 1.11.4 — Beisen / Zhiye awards and experience
 
@@ -32,7 +53,7 @@ Reviewed React Select, Inputmask, Folio and philform: [sources and implementatio
 
 ## Install the extension
 
-For 1.11.4, download `jobfill-extension` from a successful [workflow run](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml), or build from source below. The 1.8.0 release link above is retained for older downloads and does not include the new recognition features.
+Use the direct download links above or the [latest release](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest). No Actions artifact login is required. Developers can build the current source version, 1.13.0, using the commands below.
 
 To build from source, install Node.js 22 or newer and npm. Browser tests also require Playwright Chromium.
 
@@ -55,7 +76,9 @@ For an existing installation, export a backup, copy the new build over the **ori
 npm run package
 ```
 
-Produces `releases/jobfill-extension-1.11.4.zip` and a SHA-256 file. The ZIP contains only the extension, with no personal profiles, browser state or development dependencies. A successful GitHub Actions run also provides a `jobfill-extension` artifact.
+Produces `releases/jobfill-extension-1.13.0.zip` and a SHA-256 file. The ZIP contains only the extension, with no personal profiles, browser state or development dependencies.
+
+On Windows, run `npm run package:windows` to compile the native helper with its embedded extension, then `npm run test:installer` to verify installation, updates, backups and rollback. It uses the system .NET Framework compiler and adds no runtime downloads.
 
 ## Original web workspace
 
@@ -69,7 +92,7 @@ npx playwright install chromium
 npm run verify
 ```
 
-`verify` builds the extension, runs ten suites and checks repository candidates for private data. All 175 local checks passed, including 32 real extension/API/UI checks and 18 real-component and cancellation checks, plus the platform/recognition regressions.
+`verify` builds the extension, runs eleven suites and checks repository candidates for private data. All 189 local checks passed, including 32 extension/API/UI checks, 18 component/cancellation checks and 14 new date/record-flow checks. The real My97 suite is separate and uses locally supplied component assets.
 
 Integration fixtures pin React/React DOM 19.3.1, React Select 5.10.2 and Inputmask 5.0.10. See the [current report](docs/TEST_REPORT.zh-CN.md) and historical [1.8.0](docs/TEST_REPORT-v1.8.0.zh-CN.md)/[1.9.0](docs/TEST_REPORT-v1.9.0.zh-CN.md) reports. Tests use fictional data and isolated local forms/components; they do not establish live website persistence or application acceptance.
 

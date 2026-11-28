@@ -149,7 +149,7 @@ import { markWritten, clearWritten } from '../core/feedback.js';
       const matches=[...document.querySelectorAll('.ResumePanel')].filter(p=>names.includes(title(p)));if(matches.length!==1)continue;const p=matches[0];
       if(p.querySelector('.ResumePanel__header-right input[type=checkbox]:checked'))continue;
       const desired=Math.min(key==='awards'?80:20,Math.max(0,Number(counts[key])||0)),size=()=>p.querySelectorAll('.Ve-RepeatPanel__block').length;
-      while(size()<desired){const before=size(),buttons=[...p.querySelectorAll('button')].filter(b=>visible(b)&&/添加一条/.test(b.textContent));if(buttons.length!==1||buttons[0].disabled)throw new Error(`${title(p)}无法继续添加`);buttons[0].click();await until(()=>size()===before+1);added++;}
+      while(size()<desired&&!counts.operation?.cancelled){const before=size(),buttons=[...p.querySelectorAll('button')].filter(b=>visible(b)&&/添加一条/.test(b.textContent));if(buttons.length!==1||buttons[0].disabled)throw new Error(`${title(p)}无法继续添加`);buttons[0].click();await until(()=>size()===before+1);added++;}
     }return {added};
   }
   globalThis.__jobFill={...fallback,scan,fill,undo,prepare,moseekerVersion:'1.5.0'};

@@ -1,4 +1,5 @@
 import { FIELD_SELECTOR, isCombo, isRichText, readCombo } from './types.js';
+import { recordRoots } from './records.js';
 const text = el => (el?.textContent||'').replace(/\s+/g,' ').trim().slice(0,160);
 const norm = value => String(value||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
 const settle=()=>new Promise(resolve=>setTimeout(resolve,120));
@@ -57,7 +58,9 @@ function section(el) {
       if(indexed?.recordAmbiguous)return {...indexed,context:title};
       const kind=s=>/教育|学历|education|academic/i.test(s)?'edu':/项目|project/i.test(s)?'project':/奖|荣誉|award|honor/i.test(s)?'award':/在校职务|campusrole/i.test(s)?'campus':/工作|实习|experience|employment|workhistory/i.test(s)?'work':'';
       if(indexed&&kind(title)&&kind(title)!==kind(indexed.context))return {context:title,recordIndex:null,recordAmbiguous:true};
-      return {context:title,recordIndex:count?Number(count[1])-1:indexed?.recordIndex??null};
+      const repeats=!count&&!indexed&&kind(title)?recordRoots(parent):[];
+      const ordinal=repeats.findIndex(r=>r.contains(el));
+      return {context:title,recordIndex:count?Number(count[1])-1:indexed?.recordIndex??(ordinal>=0?ordinal:null)};
     }
   }
   return indexed||{context:'',recordIndex:null};

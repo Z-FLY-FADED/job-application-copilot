@@ -83,7 +83,7 @@ import { markWritten, clearWritten } from '../core/feedback.js';
  async function prepare(counts){if(!supported())return fallback.prepare(counts);let added=0;
   for(const [key,name] of Object.entries({education:'教育经历',experience:'实习经历',projects:'项目经历',awards:'获奖'})){
    const matches=[...document.querySelectorAll(S)].filter(p=>title(p)===name);if(matches.length!==1)continue;const p=matches[0],size=()=>p.querySelectorAll('.resumeEditForm-item').length,desired=Math.min(key==='awards'?80:20,Math.max(0,Number(counts[key])||0));
-   while(size()<desired){const before=size(),buttons=[...p.querySelectorAll('button,a,span,div')].filter(e=>visible(e)&&e.children.length===0&&e.textContent.trim()==='添加');if(buttons.length!==1)throw new Error(name+'添加入口不唯一');buttons[0].click();await until(()=>size()===before+1);added++;}
+   while(size()<desired&&!counts.operation?.cancelled){const before=size(),buttons=[...p.querySelectorAll('button,a,span,div')].filter(e=>visible(e)&&e.children.length===0&&e.textContent.trim()==='添加');if(buttons.length!==1)throw new Error(name+'添加入口不唯一');buttons[0].click();await until(()=>size()===before+1);added++;}
   }return {added};}
  globalThis.__jobFill={...fallback,scan,fill,undo,prepare,aacVersion:'1.6.0'};
 })();

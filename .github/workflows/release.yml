@@ -1,0 +1,91 @@
+name: Build and publish downloads
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - installer/**
+      - scripts/archive.mjs
+      - scripts/build-installer.mjs
+      - scripts/package.mjs
+      - scripts/test-installer.mjs
+      - .github/workflows/release.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-jobfill-release
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run package:windows
+      - run: npm run test:installer
+      - run: npm run check:privacy
+      - id: version
+        shell: pwsh
+        run: |
+          $taskVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          "value=$taskVersion" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-downloads
+          path: releases/v${{ steps.version.outputs.value }}/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: [verify, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-downloads
+          path: release-assets
+      - name: Publish verified installer and extension assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p 'JSON.parse(require("fs").readFileSync("package.json", "utf8")).version')
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          TAG="v$VERSION"
+          cd release-assets
+          sha256sum --check SHA256SUMS.txt
+          cd ..
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            RELEASE_COMMIT=$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq '.object.sha')
+            if [ "$RELEASE_COMMIT" != "$GITHUB_SHA" ]; then
+              echo 'This version already belongs to a different commit. Bump package.json before releasing.' >&2
+              exit 1
+            fi
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "v$VERSION · 下载与安装 / Download and setup" --notes-file installer/RELEASE.md
+          fi
+          gh release upload "$TAG" release-assets/JobFill-Setup.exe release-assets/jobfill-extension.zip release-assets/jobfill-windows.zip release-assets/SHA256SUMS.txt --clobber
+          gh release edit "$TAG" --draft=false --latest --notes-file installer/RELEASE.md

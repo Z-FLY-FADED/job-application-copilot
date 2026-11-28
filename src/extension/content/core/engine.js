@@ -6,6 +6,8 @@ import { chooseCombo, restoreCombo } from './combobox.js';
 import { sameWrittenValue, occupied } from './validation.js';
 import { markWritten, clearWritten } from './feedback.js';
 import { beisenRecord } from '../adapters/beisen-dom.js';
+import { canPrepareRecords, prepareRecords } from './records.js';
+import { controlDateFormat } from './dates.js';
 
 export function createEngine() {
   let nodes = new Map(), last = [], lastUrl = '', serial = 0, scanId = '', scanUrl = '',scanRoots=[];
@@ -19,12 +21,13 @@ export function createEngine() {
         if(fields.length>=300) {truncated=true;break;}
         if(beisenRecord(el)||!eligible(el)) continue;
         if(el.type==='radio'){const first=radios(el)[0];if(seenRadios.has(first))continue;seenRadios.add(first);}
-        const labelList=labels(el), info=section(el), id=String(fields.length);
+        const labelList=labels(el), info=section(el), id=String(fields.length);let dateFormat='';try{dateFormat=controlDateFormat(el);}catch{}
+        if(el.closest('[role=dialog],dialog')&&info.recordIndex==null&&/项目|奖|project|award|honou?r/i.test(info.context))info.recordAmbiguous=true;
         const signature=JSON.stringify([path,el.tagName,el.type,el.id,el.name,labelList,info.context]);
         const occurrence=fields.filter(f=>f.baseSignature===signature).length;
         const key=`${signature}#${occurrence}`;
         nodes.set(id,{el,key,original:valueOf(el),originalState:controlState(el,valueOf(el)),identity:identity(el)});
-        fields.push({id,key,baseSignature:signature,labels:labelList,semanticLabels:semanticLabels(el),autocomplete:el.autocomplete||'',label:labelList[0]||`未命名字段 ${fields.length+1}`,...info,...(isCombo(el)?{kind:'aria-combobox'}:isRichText(el)?{kind:'rich-text'}:{}),type:el.type||el.tagName.toLowerCase(),filled:occupied(el,valueOf(el)),required:el.required===true||el.getAttribute('aria-required')==='true',invalid:el.getAttribute('aria-invalid')==='true'||!!el.validity&&!el.validity.valid,options:el.tagName==='SELECT'?[...el.options].filter(o=>!o.disabled).map(o=>({value:o.value,label:o.label})).slice(0,150):el.type==='radio'?radios(el).filter(eligible).map(e=>({value:e.value,label:[...(e.labels||[])].map(labelText).join(' ')})):[]});
+        fields.push({id,key,baseSignature:signature,labels:labelList,semanticLabels:semanticLabels(el),autocomplete:el.autocomplete||'',label:labelList[0]||`未命名字段 ${fields.length+1}`,...info,dateFormat,...(isCombo(el)?{kind:'aria-combobox'}:isRichText(el)?{kind:'rich-text'}:{}),type:el.type||el.tagName.toLowerCase(),filled:occupied(el,valueOf(el)),required:el.required===true||el.getAttribute('aria-required')==='true',invalid:el.getAttribute('aria-invalid')==='true'||!!el.validity&&!el.validity.valid,options:el.tagName==='SELECT'?[...el.options].filter(o=>!o.disabled).map(o=>({value:o.value,label:o.label})).slice(0,150):el.type==='radio'?radios(el).filter(eligible).map(e=>({value:e.value,label:[...(e.labels||[])].map(labelText).join(' ')})):[]});
       }
       let i=0;
       for(const el of root.querySelectorAll('*')) {
@@ -37,7 +40,7 @@ export function createEngine() {
     }
     walk(document,'main');
     const safeFields=fields.map(({baseSignature,...f})=>f);
-    return {scanId,url:scanUrl,scope:location.origin+location.pathname,fields:safeFields,blockedFrames,truncated,canUndo:last.length>0};
+    return {scanId,url:scanUrl,scope:location.origin+location.pathname,fields:safeFields,blockedFrames,truncated,canUndo:last.length>0,canPrepare:canPrepareRecords()};
   }
   async function fill(request) {
     if(request.scanId!==scanId || location.href!==scanUrl) throw new Error('页面已变化，请重新识别');
@@ -78,5 +81,5 @@ export function createEngine() {
     }
     last=[];return {restored,skipped};
   }
-  return { scan, fill, undo, engineVersion: VERSION };
+  return { scan, fill, undo, prepare:prepareRecords, engineVersion: VERSION };
 }

@@ -1,18 +1,7 @@
 import { norm, radios, eligible, labelText } from './dom.js';
 import { isRichText } from './types.js';
 import { isPhone, isPhoneValue } from './validation.js';
-
-function formattedDate(el,value){
-  const formats=['YYYY-MM-DD','YYYY/MM/DD','YYYY.MM.DD','YYYYMMDD','DD/MM/YYYY','MM/DD/YYYY','DD-MM-YYYY','MM-DD-YYYY','YYYY年MM月DD日','YYYY-MM','YYYY/MM','YYYY.MM','MM/YYYY','YYYYMM','YYYY年MM月','YYYY'];
-  let wanted=el.type==='date'?'YYYY-MM-DD':el.type==='month'?'YYYY-MM':'';
-  if(!wanted&&el.type==='text'){const hint=(el.getAttribute('data-date-format')||el.placeholder||'').toUpperCase();const hits=formats.filter(f=>hint.includes(f));const specific=hits.filter(f=>!hits.some(g=>g!==f&&g.includes(f)));if(specific.length>1)throw new Error('日期格式有歧义，请在网页中确认');wanted=specific[0]||'';}
-  if(!wanted)return value;
-  const match=String(value).match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);if(!match)throw new Error('日期资料需要明确的YYYY、YYYY-MM或YYYY-MM-DD');
-  const [,y,m,d]=match,year=Number(y),month=Number(m),day=Number(d),leap=year%4===0&&(year%100!==0||year%400===0);
-  if(m&&(month<1||month>12)||d&&(day<1||day>[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][month-1]))throw new Error('日期不存在');
-  if(wanted.includes('MM')&&!m||wanted.includes('DD')&&!d)throw new Error('日期资料精度不足，不补造月或日');
-  return wanted.replace('YYYY',y).replace('MM',m||'').replace('DD',d||'');
-}
+import { formattedDate } from './dates.js';
 function radioChoice(el,value){
   const alternatives={男:['male','m'],女:['female','f'],是:['yes','y','true'],否:['no','n','false']}[value]||[];
   const wanted=[value,...alternatives].map(norm),group=radios(el).filter(eligible);

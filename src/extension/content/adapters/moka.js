@@ -194,14 +194,14 @@ import { markWritten, clearWritten } from '../core/feedback.js';
     history=[];return {restored,skipped};
   }
   async function prepare(counts){
-    if(!supported())throw new Error('此页面不支持自动添加记录');let added=0;
+    if(!supported())return fallback.prepare(counts);let added=0;
     const names={education:['教育背景','Education','Education background'],experience:['实习经历','工作经历','Work experience','Employment history'],projects:['项目经验','项目经历','Project experience','Projects'],awards:['获奖经历','Awards','Honors'],campusRoles:['在校职务','Campus roles','Student leadership']};
     for(const [key,aliases] of Object.entries(names)){
       const matches=[...document.querySelectorAll(SEL.block)].filter(b=>aliases.some(n=>normalize(heading(b))===normalize(n)));if(matches.length!==1)continue;
       const block=matches[0],name=heading(block);
       const desired=Math.min(key==='awards'?80:20,Math.max(0,Number(counts[key])||0));
       const records=()=>block.querySelectorAll(`:scope > ${SEL.record}`).length;
-      while(records()<desired){const count=records();const button=[...block.querySelector(SEL.heading).querySelectorAll('button')].find(b=>/添加|\bAdd\b/i.test(b.textContent));
+      while(records()<desired&&!counts.operation?.cancelled){const count=records();const button=[...block.querySelector(SEL.heading).querySelectorAll('button')].find(b=>/添加|\bAdd\b/i.test(b.textContent));
         if(!button||button.disabled)throw new Error(`${name}无法继续添加`);button.click();await until(()=>records()>count);added++;}
     }
     return {added};

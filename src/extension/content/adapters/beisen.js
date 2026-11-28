@@ -2,6 +2,7 @@ import { beisenRecord, beisenSections } from './beisen-dom.js';
 import { assign, visible, norm } from '../core/dom.js';
 import { markWritten, clearWritten } from '../core/feedback.js';
 import { VERSION } from '../../shared/config.js';
+import { formattedDate } from '../core/dates.js';
 
 (() => {
   const fallback=globalThis.__jobFill;
@@ -32,7 +33,7 @@ import { VERSION } from '../../shared/config.js';
       const end=split[1].includes('End');return {...shared,kind:'split-date',label:end?'结束时间':'开始时间',month,ongoing:end?member(root,split[1]+'_ToNow'):null};
     }
     if(el.type==='checkbox')return /EndDate_ToNow$/.test(suffix)&&/^至今$/.test(text(el.closest('label'))||text(el.parentElement))?{...shared,kind:'ongoing',label:'至今'}:null;
-    if(!['text','textarea','select-one','email','tel','number'].includes(el.type))return null;
+    if(!['text','textarea','select-one','email','tel','number','date','month'].includes(el.type))return null;
     if(el.readOnly){
       if(group!=='Awards'||base!=='获奖日期'||!el.matches('input.Wdate'))return null;
       return {...shared,kind:'my97-date',label:'获奖日期'};
@@ -53,7 +54,7 @@ import { VERSION } from '../../shared/config.js';
       const id='beisen-'+nodes.size,key=keyOf(el,d),f={el,d,key};f.original=read(f);nodes.set(id,f);
       snap.fields.push({id,key,label:d.label,labels:[d.label],semanticLabels:[d.label],context:d.context,recordIndex:d.recordIndex,recordAnchor:d.recordAnchor,experienceCategory:d.experienceCategory,experienceSplit:d.experienceSplit,autoMatch:d.autoMatch,kind:d.kind,type:d.kind==='native-select'?'select-one':d.kind==='text'?el.type:d.kind,filled:d.kind==='split-date'?!!(el.value||d.month.value):!!f.original&&f.original!=='false',required:el.required,options:el.tagName==='SELECT'&&d.kind==='native-select'?[...el.options].filter(o=>!o.disabled).map(o=>({label:o.label,value:o.value})):[]});
     }
-    return {...snap,adapter:'北森 / 智招聘',canPrepare:false,canUndo:history.length>0||snap.canUndo};
+    return {...snap,adapter:'北森 / 智招聘',canUndo:history.length>0||snap.canUndo};
   }
   function option(el,wanted){
     const hits=[...el.options].filter(o=>!o.disabled&&!o.parentElement?.disabled&&(norm(o.label)===norm(wanted)||o.value===wanted));
@@ -85,7 +86,6 @@ import { VERSION } from '../../shared/config.js';
   function dateTarget(el,value){
     const format=formatFor(el),parts=monthParts(value);
     if(format.includes('dd')&&!parts[2])throw new Error('网站要求完整年月日；资料只有年月，请补充准确获奖日');
-    if(!format.includes('dd'))throw new Error('此日历模式尚需手动选择');
     return format.replace('yyyy',String(parts[0])).replace('MM',String(parts[1]).padStart(2,'0')).replace('dd',String(parts[2]).padStart(2,'0'));
   }
   const close=f=>{const label=f.d.row?.querySelector(':scope > label');if(label)mouse(label);};
@@ -123,8 +123,13 @@ import { VERSION } from '../../shared/config.js';
         stage='选择月份';const currentMonth=doc.querySelector('#dpTitle .MMenu + input');if(!currentMonth)throw new Error('月份控件已变化');focusMenu(currentMonth,doc.querySelector('.MMenu'));const menu=await until(()=>{const e=doc.querySelector('.MMenu');return visible(e)?e:null;});
         const hits=[...menu.querySelectorAll('td[onmousedown]')].filter(e=>Number(e.getAttribute('onmousedown')?.match(/\.MI\.value\s*=\s*(\d+)/)?.[1])===month);
         if(hits.length!==1)throw new Error('月份未唯一匹配');mouse(hits[0]);commitMenu(currentMonth);
-        stage='选择日期';const days=await until(()=>{const list=[...doc.querySelectorAll('.WdayTable td[onclick]')].filter(e=>{const m=e.getAttribute('onclick')?.match(/^day_Click\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\);?$/);return m&&+m[1]===year&&+m[2]===month&&+m[3]===day;});return list.length?list:null;});
-        if(days.length!==1||/invalid|disabled/i.test(days[0].className)||days[0].getAttribute('aria-disabled')==='true')throw new Error('日期不可选或不唯一');days[0].click();
+        if(day){
+          stage='选择日期';const days=await until(()=>{const list=[...doc.querySelectorAll('.WdayTable td[onclick]')].filter(e=>{const m=e.getAttribute('onclick')?.match(/^day_Click\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\);?$/);return m&&+m[1]===year&&+m[2]===month&&+m[3]===day;});return list.length?list:null;});
+          if(days.length!==1||/invalid|disabled/i.test(days[0].className)||days[0].getAttribute('aria-disabled')==='true')throw new Error('日期不可选或不唯一');days[0].click();
+        }else if(f.el.value!==wanted){
+          // Month-only My97 modes may update on selection or require their own OK control.
+          stage='确认月份';const ok=doc.getElementById('dpOkInput');if(!ok||blocked(ok))throw new Error('月份日历未提供确认入口');ok.click();
+        }
       }
       stage='确认日期值';await until(()=>f.el.value===wanted);
     }catch(error){throw new Error(stage+'：'+error.message);}finally{close(f);}
@@ -158,7 +163,7 @@ import { VERSION } from '../../shared/config.js';
         if(read(f)!==f.original)throw new Error('预览后已修改，请重新识别');
         if(!request.overwrite&&(f.d.kind==='split-date'?JSON.parse(f.original).some(Boolean):f.original&&f.original!=='false'))throw new Error('保留已有内容');
         if(typeof item.value!=='string'||!item.value.trim())continue;
-        const wanted=f.d.kind==='my97-date'?dateTarget(f.el,item.value):item.value;
+        const wanted=f.d.kind==='my97-date'?dateTarget(f.el,item.value):f.d.kind==='text'?formattedDate(f.el,item.value):item.value;
         if(read(f)===wanted)continue;await write(f,wanted);f.el.removeAttribute('data-jobfill-error');markWritten(f.el);if(f.d.month)markWritten(f.d.month);result.filled++;
       }catch(error){if(f?.d.kind==='my97-date')f.el.setAttribute('data-jobfill-error',error.message);result.skipped.push(`${f?.d.label||'字段'}${f?'（第'+(f.d.recordIndex+1)+'条）':''}：${error.message}`);}
       finally{if(f&&read(f)!==f.original)changes.push({f,before:f.original,after:read(f)});}

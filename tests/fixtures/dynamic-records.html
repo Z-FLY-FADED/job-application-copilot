@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Dynamic resume records test</title>
+<style>section,.record{padding:12px;border:1px solid #ccc;margin:12px}label{display:block;margin:5px}input{width:280px}</style>
+<section id="projects"><h2>项目经历</h2><div class="records"></div><button type="button" onclick="addProject()">添加项目</button></section>
+<section id="awards"><h2>获奖经历</h2><div class="records"></div><button type="button" onclick="addAward()">添加奖项</button></section>
+<button type="button" onclick="saves++">保存</button><button type="button" onclick="submits++">提交</button>
+<script>
+window.saves=0;window.submits=0;window.addClicks=0;window.addDelay=0;
+function addProject(){addClicks++;const list=document.querySelector('#projects .records'),r=document.createElement('div');r.className='record';r.innerHTML='<h3>项目经历 '+(list.children.length+1)+'</h3><label>项目名称<input></label><label>开始时间<input type="month"></label><label>项目描述<textarea></textarea></label>';list.append(r);}
+function addAward(){addClicks++;setTimeout(()=>{const list=document.querySelector('#awards .records'),i=list.children.length,r=document.createElement('div');r.className='record';r.innerHTML='<label>奖项名称<input></label><label>获奖日期<input '+(i===0?'type="month"':i===1?'pattern="[0-9]{4}/[0-9]{2}"':'type="date"')+'></label>';list.append(r);},addDelay);}
+</script>

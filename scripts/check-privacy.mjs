@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const candidates = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
 const problems = [];
 const forbidden = /^(local-private|node_modules|dist|artifacts|releases|work|outputs)\//;
-const textExtensions = /\.(?:js|jsx|ts|tsx|cjs|mjs|json|html|css|md|txt|ya?ml|gitignore|bat)$/i;
+const textExtensions = /\.(?:js|jsx|ts|tsx|cjs|mjs|cs|ps1|xml|manifest|json|html|css|md|txt|ya?ml|gitignore|bat)$/i;
 const privateValues = new Set();
 // An optional extra check on the owner's machine; no private values are put into source or logs.
 const profileDirectory = path.join(root, 'local-private/profiles');
@@ -22,7 +22,7 @@ try {
   }
 } catch (error) { if (error.code !== 'ENOENT') throw error; }
 for (const name of candidates) {
-  if (forbidden.test(name) || /\.(pdf|docx|xlsx)$/i.test(name) || /(?:^|\/)\.env(?:\.|$)/.test(name)) { problems.push(`${name}: private/generated path`); continue; }
+  if (forbidden.test(name) || /\.(pdf|docx|xlsx|exe|pdb)$/i.test(name) || /(?:^|\/)\.env(?:\.|$)/.test(name)) { problems.push(`${name}: private/generated path`); continue; }
   if (!textExtensions.test(name) && !['.gitignore','.gitattributes'].includes(path.basename(name))) continue;
   let content;
   try { content = await fs.readFile(path.join(root, name), 'utf8'); } catch (error) { if(error.code === 'ENOENT') continue; throw error; }

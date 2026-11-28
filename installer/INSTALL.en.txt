@@ -1,0 +1,17 @@
+JobFill · Windows setup helper
+
+1. Run JobFill-Setup.exe. The extension is embedded; Node.js, administrator access and additional downloads are unnecessary.
+2. Choose Edge or Chrome. New users can keep the default directory. To update an existing extension, select its original unpacked directory so the extension identity and browser data remain associated with it.
+3. Click Prepare files and open browser setup. The helper verifies the package, prepares the files, backs up replaced files and copies the extension directory.
+4. First installation: enable Developer mode, choose Load unpacked and select the copied directory. Updating: click Reload on the existing extension card.
+5. Open Edit profile in the extension and enter or import your own local data. Public packages contain no personal profiles.
+
+Default directory: %LOCALAPPDATA%\JobFill\Extension
+Previous-file backups: %LOCALAPPDATA%\JobFill\Backups
+
+The browser requires the final loading confirmation. This helper does not change Developer mode, enterprise policies, security settings or browser profiles. The helper currently has no commercial code-signing certificate. Source code and SHA256SUMS.txt are available for verification.
+
+Other desktop systems: extract jobfill-extension.zip and load its extension directory through your browser's Developer mode flow.
+
+Source: https://github.com/Z-FLY-FADED/job-application-copilot
+Official Edge instructions: https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading

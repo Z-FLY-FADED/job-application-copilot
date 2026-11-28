@@ -1,0 +1,22 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const {version}=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));
+const artifacts=path.join(root,'artifacts','installer-'+Date.now());await fs.mkdir(artifacts,{recursive:true});
+const csc=path.join(process.env.WINDIR||'C:\\Windows','Microsoft.NET/Framework64/v4.0.30319/csc.exe'),exe=path.join(artifacts,'InstallerTests.exe');
+const refs=['System.dll','System.Core.dll','System.Web.Extensions.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll'].map(s=>'/reference:'+s);
+function run(file,args){const r=spawnSync(file,args,{encoding:'utf8',windowsHide:true});if(r.stdout)process.stdout.write(r.stdout);if(r.stderr)process.stderr.write(r.stderr);if(r.error)throw r.error;if(r.status!==0)throw Error(path.basename(file)+' failed: '+r.status);return r.stdout||'';}
+run(csc,['/nologo','/target:exe','/utf8output',...refs,'/out:'+exe,path.join(root,'installer/InstallCore.cs'),path.join(root,'installer/InstallCore.Tests.cs')]);
+const zip=path.join(root,'releases',`jobfill-extension-${version}.zip`);
+const log=run(exe,[zip,path.join(artifacts,'test data'),version]);
+const setup=path.join(root,'releases',`v${version}`,'JobFill-Setup.exe');run(setup,['--verify']);
+const extraction=path.join(artifacts,'headless extraction'),resultFile=path.join(artifacts,'extraction.json');run(setup,['--extract-to',extraction,'--result-file',resultFile]);
+const result=JSON.parse(await fs.readFile(resultFile,'utf8')),manifest=JSON.parse(await fs.readFile(path.join(extraction,'manifest.json'),'utf8'));
+if(manifest.version!==version||result.Target!==extraction||result.Files<10)throw Error('Compiled helper end-to-end extraction did not match the release');
+console.log('PASS compiled GUI executable verifies and extracts its own embedded archive without opening any browser');
+const total=Number(log.match(/TOTAL (\d+)/)?.[1])+1;
+await fs.writeFile(path.join(artifacts,'summary.json'),JSON.stringify({version,total,source:'synthetic directories and local embedded release ZIP',browserModified:false},null,2));
+await fs.writeFile(path.join(root,'artifacts','installer-summary.json'),JSON.stringify({version,total,artifacts,browserModified:false},null,2));
+console.log(`${total}/${total} installer checks passed`);

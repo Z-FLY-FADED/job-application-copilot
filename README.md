@@ -1,10 +1,31 @@
 # 求职快填 · Job Application Copilot
 
-**简体中文** · [English](README.en.md) · [v1.8.0 发布页](https://github.com/Z-FLY-FADED/job-application-copilot/releases/tag/v1.8.0) · [验证流程](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml) · [架构](docs/ARCHITECTURE.md) · [测试记录](docs/TEST_REPORT.zh-CN.md)
+**简体中文** · [English](README.en.md) · [最新发布](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest) · [验证流程](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml) · [架构](docs/ARCHITECTURE.md) · [测试记录](docs/TEST_REPORT.zh-CN.md)
+
+**[⬇ 一键下载 Windows 安装助手](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest/download/JobFill-Setup.exe)** · **[下载插件 ZIP](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest/download/jobfill-extension.zip)** · [Windows 离线完整包](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest/download/jobfill-windows.zip) · [校验文件](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest/download/SHA256SUMS.txt)
+
+Windows 用户双击安装助手即可准备插件文件并打开安装页，无需 Node.js 或管理员权限。**首次安装还需在浏览器中开启开发人员模式并选择“加载已解压的扩展”**；更新时选择原加载目录，再刷新扩展。详见[安装步骤](installer/INSTALL.zh-CN.txt)。
 
 使用保存在本机的资料，识别招聘申请表中的字段，预览对应关系，再填写个人信息、教育、实习、项目、奖项与在校职务。支持撤销、已有内容保护，以及已适配平台的独立提交检查。
 
 本仓库同时保留原有「职投台」网页助手，用于岗位整理、简历画像、投递队列和记录导出。网页助手与浏览器插件分别保存资料，不会自动互相导入。界面保持中文。
+
+## 1.13.0：直接下载与 Windows 安装助手
+
+- 提供固定的最新版本下载入口，安装助手内置插件，下载后可离线准备安装。
+- 校验嵌入包的 SHA-256 和版本；更新前备份会被替换的旧文件，写入失败时恢复；保留其他本地文件。
+- 默认使用固定目录，更新可选择原加载目录；自动复制目录并打开所选浏览器安装页，最后加载由用户在浏览器确认。
+- GitHub Actions 验证后自动发布安装助手、通用插件 ZIP、Windows 完整包及 SHA256SUMS.txt。源码和附件不含个人资料。
+
+## 1.12.0：日期精度与自动补齐表格
+
+- 按原生日期类型、格式属性、占位提示、日期字段的 pattern 与长度判断填写到年、月或日。完整日期可转换为网站需要的年月格式，预览显示将要填入的日期。
+- My97 同时支持年月与年月日模式，继续通过组件自身的菜单和确认入口选择，支持撤销。
+- “填入”会先尝试补齐项目、奖项等经历表格，然后重新识别、匹配并填写。零个填写框但已有明确添加入口时也可使用；也保留独立的“补齐经历表格”按钮。
+- 支持中英文添加入口及北森平铺区块的“继续添加”。已有记录计入数量；重复点击不重复增行，添加过程可停止。多入口、无响应或逐条保存的弹窗会明确提示。
+- 本次 189 项常规检查与 9 项真实 My97 组件检查通过。测试使用独立 Chromium 与虚构资料；详见[测试记录](docs/TEST_REPORT.zh-CN.md)。
+
+插件使用资料中已保存的日期，不在每次填写时重新随机选择月日。填写后仍需核对网页；需要逐条保存的记录由用户保存。本次运行权限和本机个人资料存储方式保持不变。
 
 ## 1.11.4：北森／智招聘获奖与经历表单
 
@@ -32,7 +53,7 @@
 
 ## 安装插件
 
-1.11.4可从成功的[自动构建](https://github.com/Z-FLY-FADED/job-application-copilot/actions/workflows/verify.yml)下载 `jobfill-extension`，或按下列命令构建。上方1.8.0发布链接保留作旧版下载，不包含本版新增能力。
+普通用户请使用上方直接下载入口。[最新发布页](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest)提供完整附件，无需登录 Actions 下载测试产物。当前源码版本为1.13.0，开发者也可按下列命令构建。
 
 如需从源码构建，准备 Node.js 22 或更新版本及 npm。运行浏览器测试还需要 Playwright Chromium。
 
@@ -55,7 +76,9 @@ npm run build
 npm run package
 ```
 
-生成 `releases/jobfill-extension-1.11.4.zip` 和SHA-256文件。压缩包只含可安装扩展，不包含个人资料、浏览器状态或开发依赖。成功的GitHub Actions运行也提供 `jobfill-extension` 构建产物。
+生成 `releases/jobfill-extension-1.13.0.zip` 和SHA-256文件。压缩包只含可安装扩展，不包含个人资料、浏览器状态或开发依赖。
+
+在 Windows 上可运行 `npm run package:windows` 构建带内置插件的原生安装助手，再运行 `npm run test:installer` 验证安装、更新、备份和失败回滚。使用系统自带的 .NET Framework 编译器，不添加运行时下载依赖。
 
 ## 原网页助手
 
@@ -69,7 +92,7 @@ npx playwright install chromium
 npm run verify
 ```
 
-`verify`会构建扩展、运行10组检查，再检查待入库文件。175项本地检查覆盖32项真实插件/API/界面流程、原有平台与识别回归，以及18项真实组件和停止流程检查。测试使用独立浏览器与虚构资料。
+`verify`会构建扩展、运行11组检查，再检查待入库文件。189项本地检查覆盖32项插件/API/界面流程、原有平台与识别回归、18项组件和停止流程检查，以及14项新增日期与动态记录流程检查。真实My97另行运行，使用本地提供的组件资产。测试使用独立浏览器与虚构资料。
 
 组件测试使用React/React DOM 19.3.1、React Select 5.10.2和Inputmask 5.0.10。结果见[本版记录](docs/TEST_REPORT.zh-CN.md)，历史验证见[1.8.0](docs/TEST_REPORT-v1.8.0.zh-CN.md)和[1.9.0](docs/TEST_REPORT-v1.9.0.zh-CN.md)。本地组件/表单验证不代表所有招聘平台的后台保存或最终受理。
 

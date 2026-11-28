@@ -1,0 +1,17 @@
+求职快填 · Windows 安装助手
+
+1. 双击 JobFill-Setup.exe。插件已经内置，无需 Node.js、管理员权限或额外下载。
+2. 选择 Edge 或 Chrome。首次安装可使用默认目录；更新已有扩展，请选择原加载目录，以保留扩展身份及其浏览器资料。
+3. 点击“准备安装并打开浏览器安装页”。助手会校验安装包，准备文件，备份被替换的旧版文件，并复制插件目录。
+4. 首次安装：在浏览器中开启开发人员模式，点击“加载已解压的扩展”，粘贴插件目录并选择。已有安装：在原扩展卡片中点击刷新。
+5. 点击插件“编辑资料”，填写或导入本机资料。资料不会包含在公开安装包中。
+
+默认目录：%LOCALAPPDATA%\JobFill\Extension
+旧版文件备份：%LOCALAPPDATA%\JobFill\Backups
+
+浏览器要求最后的加载确认，助手不会自动更改开发者模式、企业策略、安全设置或浏览器个人资料。安装助手当前未使用商业代码签名；若系统提示发布者未验证，可在项目源码和 SHA256SUMS.txt 中核对来源与文件。
+
+其他桌面系统：解压 jobfill-extension.zip，再按浏览器的开发者模式流程加载 extension 文件夹。
+
+源码：https://github.com/Z-FLY-FADED/job-application-copilot
+Edge 官方说明：https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading

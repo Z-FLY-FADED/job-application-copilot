@@ -1,10 +1,12 @@
 import { CONTENT_SCRIPTS } from '../shared/config.js';
 import {loadProfile,entries,suggest} from '../shared/schema.js';
+import {formatDate} from '../content/core/dates.js';
 const $=id=>document.getElementById(id);
 let tabId, snapshot, all=[], mappings=[], busy=false,submission=null,filling=false;
+const profileCounts=profile=>Object.fromEntries(['education','experience','projects','awards','campusRoles'].map(k=>[k,profile[k]?.length||0]));
 const message=(value,error=false)=>{$('status').textContent=value;$('status').classList.toggle('error',error);};
 function buttons() {
-  $('scan').disabled=busy; $('fill').disabled=busy||!snapshot||!document.querySelector('#fields select[data-id] option:checked[value]:not([value=""])');
+  $('scan').disabled=busy; $('fill').disabled=busy||!snapshot||!document.querySelector('#fields select[data-id] option:checked[value]:not([value=""])')&&!(snapshot.canPrepare&&all.some(e=>/^(education|experience|projects|awards|campusRoles)\./.test(e.key)&&e.value.trim()));
   $('undo').disabled=busy||!snapshot?.canUndo;
   $('forget').disabled=busy||!snapshot;
   $('prepare').disabled=busy||!snapshot?.canPrepare;
@@ -37,7 +39,7 @@ function render(saved) {
     const remembered=saved?.find(([key])=>key===field.key);
     select.value=remembered?remembered[1]:(duplicates.has(guesses[i])?'':guesses[i]);
     const preview=document.createElement('div');preview.className='preview';
-    const update=()=>{preview.textContent=all.find(e=>e.key===select.value)?.value||'未匹配，可从上方选择资料';buttons();updateSummary();};
+    const update=()=>{const value=all.find(e=>e.key===select.value)?.value;let shown=value;if(value&&field.dateFormat)try{shown=formatDate(value,field.dateFormat);}catch{shown=value+'（日期精度不足或无效）';}preview.textContent=shown||'未匹配，可从上方选择资料';buttons();updateSummary();};
     select.addEventListener('change',update);update();card.append(title,note,select,preview);$('fields').append(card);
   });
   updateSummary();
@@ -55,7 +57,8 @@ async function scan() {
   render(mappings.find(m=>m.scope===snapshot.scope)?.pairs);
   const warnings=[];
   if(snapshot.adapter==='Moka')warnings.push('已识别 Moka：支持真实选项选择、拆分年月和多段经历。可先“补齐经历表格”；联动产生新字段后再次识别。');
-  if(snapshot.adapter==='北森 / 智招聘')warnings.push('已识别北森／智招聘：请先在网页展开或添加需填写的记录，再识别。获奖日期需准确到日；仅有年月会留空提示。工作与实习分栏时，类型明确的资料才自动匹配；填写后请核对并在网页保存各条记录。');
+  if(snapshot.adapter==='北森 / 智招聘')warnings.push('已识别北森／智招聘：按控件要求填写年月或年月日；填写后请核对并在网页保存各条记录。工作与实习分栏时，类型明确的资料才自动匹配。');
+  if(snapshot.canPrepare)warnings.push('填入时会先尝试补齐项目、奖项等经历表格。也可先点击“补齐经历表格”核对；逐条保存或弹窗模式会提示继续处理。');
   if(!all.some(e=>e.value.trim())) warnings.push('请先点击“编辑资料”保存你的求职信息。');
   if(!snapshot.fields.length) warnings.push('没有发现可填写字段。请展开申请表后重试；自定义下拉框暂需手动选择。');
   if(snapshot.blockedFrames)warnings.push(`有 ${snapshot.blockedFrames} 个内嵌页面无法访问或尚未就绪，可将表单单独打开后重试。`);
@@ -73,10 +76,19 @@ $('submit-current').onclick=()=>run(async()=>{
   if(!submission?.ready)return;const current=submission;submission=null;
   const result=await engine('submit',{token:current.token});message(result.message);
 });
-$('prepare').onclick=()=>run(async()=>{const profile=await loadProfile();const counts=Object.fromEntries(['education','experience','projects','awards','campusRoles'].map(k=>[k,profile[k]?.length||0]));const result=await engine('prepare',counts);await scan();message(`已添加 ${result.added} 段表格，请核对匹配后填写。联动字段出现后可再次识别。`);});
+$('prepare').onclick=()=>run(async()=>{let result;filling=true;buttons();try{result=await engine('prepare',profileCounts(await loadProfile()));}finally{filling=false;buttons();}await scan();message(`${result.cancelled?'已停止。':''}已添加 ${result.added} 段表格，请核对匹配后填写。${result.skipped?.length?'\n'+result.skipped.join('\n'):''}`);});
 $('fill').onclick=()=>run(async()=>{
   submission=null;
   if(!snapshot)return;
+  let preparation=null;
+  if(snapshot.canPrepare){
+    const selected=[...document.querySelectorAll('#fields select[data-id]')].map(s=>[snapshot.fields.find(f=>f.id===s.dataset.id).key,s.value]);
+    message('正在补齐项目和奖项等经历表格…');filling=true;buttons();
+    try{preparation=await engine('prepare',profileCounts(await loadProfile()));}catch(error){preparation={added:0,skipped:[friendly(error)]};}finally{filling=false;buttons();}
+    if(preparation.cancelled){await scan();message(`已停止，已添加 ${preparation.added} 段表格。`);return;}
+    if(preparation.requiresReview){await scan();render(selected);message(preparation.skipped.join('\n'));return;}
+    if(preparation.added||preparation.skipped?.length){await scan();render(selected);}
+  }
   const pairs=[...document.querySelectorAll('#fields select')].map(select=>[snapshot.fields.find(f=>f.id===select.dataset.id),select.value]);
   const items=pairs.filter(([,key])=>key).map(([field,key])=>({id:field.id,key:field.key,value:all.find(e=>e.key===key)?.value||''}));
   message('正在选择网页控件并核对结果，请保持页面打开…');
@@ -93,7 +105,7 @@ $('fill').onclick=()=>run(async()=>{
   }
   const fresh=await engine('scan');snapshot=fresh;
   const chosen=pairs.map(([f,key])=>[f.key,key]);render(chosen);
-  message(`${result.cancelled?'已停止。':''}已填入 ${result.filled} 项。请在网页中检查结果。${result.newFields?'\n网页新增或重建了表单控件，预览已更新，请继续核对。':''}${result.skipped.length?'\n未填入 '+result.skipped.length+' 项：\n'+result.skipped.slice(0,8).join('\n'):''}${storageError}`);
+  message(`${preparation?.added?`已添加 ${preparation.added} 段表格。`:''}${result.cancelled?'已停止。':''}已填入 ${result.filled} 项。请在网页中检查结果。${preparation?.skipped?.length?'\n'+preparation.skipped.join('\n'):''}${result.newFields?'\n网页新增或重建了表单控件，预览已更新，请继续核对。':''}${result.skipped.length?'\n未填入 '+result.skipped.length+' 项：\n'+result.skipped.slice(0,8).join('\n'):''}${storageError}`);
 });
 $('stop').onclick=async()=>{try{$('stop').disabled=true;const result=await engine('cancel');message(result.requested?'正在停止，将保留已经填写的内容…':'当前没有正在进行的填写');}catch(e){message(friendly(e),true);}};
 $('undo').onclick=()=>run(async()=>{
