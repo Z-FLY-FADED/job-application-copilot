@@ -10,6 +10,13 @@ A browser extension that maps locally stored profiles to job application fields.
 
 The repository retains the original **职投台** web workspace for job organization, resume summaries, application queues and exports. The web workspace and extension use separate browser storage; profiles are not automatically shared. The application UI remains Chinese.
 
+## Version 1.14.0 · Updated Beisen application forms
+
+- Supports the newer Beisen form used by Dongshan Precision. Select gender, education level, academic degree, English test level, job location, student origin and school through the site's controls.
+- Add missing education, internship, campus role, campus practice, award, language and project records. Match internships using the recorded employment type or job title. Project role, description, responsibilities and outcomes have separate source fields.
+- Experience start and end dates use month precision. Birth, graduation and award dates on this form require a full date. Supply the missing day in the profile editor before filling.
+- Existing form values are kept by default. Resume attachments, consent and submissions are handled on the recruitment site.
+
 ## Version 1.13.0 — Direct downloads and Windows setup
 
 - Stable latest-release download links and an offline helper with the extension embedded.
@@ -53,7 +60,7 @@ Reviewed React Select, Inputmask, Folio and philform: [sources and implementatio
 
 ## Install the extension
 
-Use the direct download links above or the [latest release](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest). No Actions artifact login is required. Developers can build the current source version, 1.13.0, using the commands below.
+Download the complete packages from the latest release. Developers can build the current source version, 1.14.0, using the commands below. [Latest release](https://github.com/Z-FLY-FADED/job-application-copilot/releases/latest)
 
 To build from source, install Node.js 22 or newer and npm. Browser tests also require Playwright Chromium.
 
@@ -76,7 +83,7 @@ For an existing installation, export a backup, copy the new build over the **ori
 npm run package
 ```
 
-Produces `releases/jobfill-extension-1.13.0.zip` and a SHA-256 file. The ZIP contains only the extension, with no personal profiles, browser state or development dependencies.
+Produces `releases/jobfill-extension-1.14.0.zip` and a SHA-256 file. The ZIP contains only the extension, with no personal profiles, browser state or development dependencies.
 
 On Windows, run `npm run package:windows` to compile the native helper with its embedded extension, then `npm run test:installer` to verify installation, updates, backups and rollback. It uses the system .NET Framework compiler and adds no runtime downloads.
 

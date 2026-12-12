@@ -5,7 +5,7 @@ import { FIELD_SELECTOR, isCombo, isRichText, controlState } from './types.js';
 import { chooseCombo, restoreCombo } from './combobox.js';
 import { sameWrittenValue, occupied } from './validation.js';
 import { markWritten, clearWritten } from './feedback.js';
-import { beisenRecord } from '../adapters/beisen-dom.js';
+import { beisenManaged } from '../adapters/beisen-dom.js';
 import { canPrepareRecords, prepareRecords } from './records.js';
 import { controlDateFormat } from './dates.js';
 
@@ -19,7 +19,7 @@ export function createEngine() {
       if(depth>8 || fields.length>=300) {truncated=true;return;}
       for(const el of root.querySelectorAll(FIELD_SELECTOR)) {
         if(fields.length>=300) {truncated=true;break;}
-        if(beisenRecord(el)||!eligible(el)) continue;
+        if(beisenManaged(el)||!eligible(el)) continue;
         if(el.type==='radio'){const first=radios(el)[0];if(seenRadios.has(first))continue;seenRadios.add(first);}
         const labelList=labels(el), info=section(el), id=String(fields.length);let dateFormat='';try{dateFormat=controlDateFormat(el);}catch{}
         if(el.closest('[role=dialog],dialog')&&info.recordIndex==null&&/项目|奖|project|award|honou?r/i.test(info.context))info.recordAmbiguous=true;
@@ -67,7 +67,7 @@ export function createEngine() {
       } catch(error) {skipped.push(`${label}：${error.message}`);}
     }
     if(changes.length) {last=changes;lastUrl=location.href;}
-    const known=new Set([...nodes.values()].map(n=>n.el));const newFields=scanRoots.flatMap(root=>[...root.querySelectorAll(FIELD_SELECTOR)]).filter(el=>!beisenRecord(el)&&eligible(el)&&!known.has(el)&&(el.type!=='radio'||!radios(el).some(e=>known.has(e)))).length;
+    const known=new Set([...nodes.values()].map(n=>n.el));const newFields=scanRoots.flatMap(root=>[...root.querySelectorAll(FIELD_SELECTOR)]).filter(el=>!beisenManaged(el)&&eligible(el)&&!known.has(el)&&(el.type!=='radio'||!radios(el).some(e=>known.has(e)))).length;
     return {filled,skipped,canUndo:last.length>0,newFields};
   }
   async function undo() {

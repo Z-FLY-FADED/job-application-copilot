@@ -1,4 +1,5 @@
 import { beisenRecord, beisenSections } from './beisen-dom.js';
+import { withBeisenPhoenix } from './beisen-phoenix.js';
 import { assign, visible, norm } from '../core/dom.js';
 import { markWritten, clearWritten } from '../core/feedback.js';
 import { VERSION } from '../../shared/config.js';
@@ -180,5 +181,5 @@ import { formattedDate } from '../core/dates.js';
     if(genericUndo){const r=await fallback.undo();restored+=r.restored;skipped+=r.skipped;genericUndo=false;}
     return {restored,skipped};
   }
-  globalThis.__jobFill={...fallback,scan,fill,undo,beisenVersion:VERSION};
+  globalThis.__jobFill=withBeisenPhoenix({...fallback,scan,fill,undo,beisenVersion:VERSION});
 })();

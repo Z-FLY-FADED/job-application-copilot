@@ -1,0 +1,260 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>北森 Phoenix 表单结构样例</title>
+<style>
+  .form-item--phoenix{display:flex;align-items:center;gap:8px;margin:5px 12px}
+  .form-item__title{min-width:120px}
+  .phoenix-select,.phoenix-select__switchArrow,.phoenix-radio-group__radio,.phoenix-checkbox__text,[id$="_addButton"]{cursor:pointer}
+  .phoenix-select{display:flex;gap:6px}
+  .phoenix-radio-group__radio,.phoenix-radio__dot{display:inline-block}
+  .phoenix-radio__dot{width:6px;height:6px;opacity:0}
+  .phoenix-radio--checked .phoenix-radio__dot{opacity:1}
+  .phoenix-select__content{margin:0;padding:0;list-style:none}
+  .common-unmodeled-layer__layerContent{position:fixed;top:0;right:0;background:white;border:1px solid #444;padding:4px}
+  .common-unmodeled-layer__layerContent a,.area-item-container{display:inline-block;padding:2px}
+  .icon-container::before{content:'○'}
+</style>
+<main id="application"></main>
+<button id="submit" type="button">提交申请</button>
+<script>
+const $=(root,selector)=>root.querySelector(selector);
+let layer=null,owner=null,adds=0,submits=0,saves=0,optionClicks=0,yearPages=0;
+document.querySelector('#submit').onclick=()=>submits++;
+
+function make(tag,className='',value=''){
+  const node=document.createElement(tag);
+  node.className=className;
+  node.textContent=value;
+  return node;
+}
+function link(className,label,action){
+  const node=make('a',className,label);
+  node.onclick=action;
+  return node;
+}
+function dismiss(){
+  layer?.remove();
+  layer=null;
+  owner=null;
+}
+document.addEventListener('mousedown',event=>{
+  if(layer&&!layer.contains(event.target)&&!owner.contains(event.target))dismiss();
+});
+function show(select,panel){
+  dismiss();
+  owner=select;
+  layer=make('div','common-unmodeled-layer common-unmodeled-layer-placement-bottomLeft');
+  const content=make('div','common-unmodeled-layer__layerContent');
+  content.append(panel);
+  layer.append(content);
+  document.body.append(layer);
+}
+function commit(select,value){
+  $(select,'.phoenix-select__content > .selection')?.remove();
+  if(value)$(select,'.phoenix-select__content').prepend(make('li','phoenix-select__singleValue selection',value));
+  $(select,'.phoenix-select__clearIcon').hidden=!value;
+  $(select,'.phoenix-select__placeHolder').hidden=!!value;
+  dismiss();
+}
+function menu(select,choices,searchable){
+  const panel=make('div','phoenix-selectList');
+  const choicesList=make('ul','phoenix-selectList__list');
+  const render=query=>{
+    choicesList.replaceChildren();
+    for(const value of choices.filter(v=>v.toLowerCase().includes(query.toLowerCase()))){
+      const item=make('li','phoenix-selectList__listItem');
+      item.append(make('div','phoenix-selectList__singleLabel',value));
+      item.onclick=()=>{optionClicks++;commit(select,value);};
+      choicesList.append(item);
+    }
+  };
+  if(searchable){
+    const wrapper=make('div','phoenix-selectList__searchWrapper');
+    const input=make('input','phoenix-input__input');
+    input.oninput=()=>render(input.value);
+    wrapper.append(input);
+    panel.append(wrapper);
+  }
+  render('');
+  panel.append(choicesList);
+  show(select,panel);
+}
+function areaMenu(select){
+  const panel=make('div','area-selector-container');
+  panel.innerHTML='<div class="area-search-input"><input type="text" placeholder="搜索"></div><div class="left-container"></div><div class="select-data-container"></div><div class="area-footer-button"><div class="phoenix-button">取消</div><div class="phoenix-button">确定</div></div>';
+  const left=$(panel,'.left-container'),right=$(panel,'.select-data-container'),search=$(panel,'input');
+  let selected='';
+  search.oninput=()=>setTimeout(()=>{
+    left.replaceChildren(make('div','search-result','搜索结果'));
+    for(const [name,province] of [['苏州市','江苏省'],['朝阳区','北京市'],['朝阳区','吉林省/长春市']]){
+      if(!name.includes(search.value))continue;
+      const row=make('div','area-item-container');
+      const title=make('div','area-item-name');
+      const icon=make('span','icon-container visible');
+      const marker=make('i','area-icon-RadioUnchecked');
+      icon.append(marker);
+      icon.onclick=()=>{
+        selected=province+'/'+name;
+        right.replaceChildren(make('span','select-area-text-label',name));
+        marker.className='area-icon-RadioChecked';
+      };
+      title.append(icon,make('span','area-text-label',name));
+      row.append(title,make('div','area-item-path',province));
+      left.append(row);
+    }
+  },80);
+  const [cancel,confirm]=panel.querySelectorAll('.phoenix-button');
+  cancel.onclick=dismiss;
+  confirm.onclick=()=>{if(selected)commit(select,selected);};
+  show(select,panel);
+}
+function calendarMenu(select,monthOnly){
+  const calendar=make('div','phoenix-calendar'+(monthOnly?' phoenix-calendar-month-calendar':''));
+  let year=2026,month=12,decade=2020,view=monthOnly?'month':'day';
+  const part=n=>String(n).padStart(2,'0');
+  function render(){
+    const yearClass=monthOnly?'phoenix-calendar-month-panel-year-select':'phoenix-calendar-year-select';
+    calendar.replaceChildren(link(yearClass,year+'年',()=>{decade=year-year%10;view='year';render();}));
+    if(!monthOnly)calendar.append(link('phoenix-calendar-month-select',month+'月',()=>{view='month';render();}));
+    if(view==='year'){
+      const panel=make('div','phoenix-calendar-year-panel');
+      panel.append(link('phoenix-calendar-year-panel-prev-decade-btn','‹',()=>{yearPages++;decade-=10;render();}));
+      panel.append(link('phoenix-calendar-year-panel-next-decade-btn','›',()=>{yearPages++;decade+=10;render();}));
+      for(let n=decade-1;n<=decade+10;n++)panel.append(link('phoenix-calendar-year-panel-year',n,()=>{year=n;view=monthOnly?'month':'day';render();}));
+      calendar.append(panel);
+    }else if(view==='month'){
+      const panel=make('div','phoenix-calendar-month-panel');
+      for(let n=1;n<=12;n++)panel.append(link('phoenix-calendar-month-panel-month',n+'月',()=>{
+        month=n;
+        if(monthOnly)commit(select,year+'年'+part(month)+'月');else{view='day';render();}
+      }));
+      calendar.append(panel);
+    }else{
+      const pad=make('div','phoenix-calendar-cell phoenix-calendar-last-month-cell');
+      pad.append(link('phoenix-calendar-date','1',()=>commit(select,'相邻月份')));
+      calendar.append(pad);
+      for(let n=1;n<=new Date(year,month,0).getDate();n++){
+        const cell=make('div','phoenix-calendar-cell'+(n===13?' phoenix-calendar-disabled-cell':''));
+        cell.append(link('phoenix-calendar-date',n,()=>commit(select,[year,part(month),part(n)].join('/'))));
+        calendar.append(cell);
+      }
+    }
+  }
+  render();
+  show(select,calendar);
+}
+function selectOf(options){
+  const select=make('div','phoenix-select');
+  select.innerHTML='<div class="phoenix-select__placeHolder">请选择</div><ul class="phoenix-select__content"><li class="phoenix-select__inputWrapper"><input class="phoenix-select__input" aria-hidden="true"></li></ul><div class="phoenix-select__switchArrow">▾</div><div class="phoenix-select__clearIcon" hidden>×</div>';
+  $(select,'.phoenix-select__switchArrow').onclick=()=>{
+    if(select.classList.contains('phoenix-select--disabled'))return;
+    if(options==='area')areaMenu(select);
+    else if(options==='date'||options==='month')calendarMenu(select,options==='month');
+    else menu(select,options,options.length>1);
+  };
+  $(select,'.phoenix-select__clearIcon').onclick=()=>commit(select,'');
+  return select;
+}
+function radio(){
+  const group=make('div','phoenix-radio-group');
+  for(const value of ['男','女']){
+    const choice=make('div','phoenix-radio phoenix-radio-group__radio',value);
+    choice.append(make('div','phoenix-radio__dot'));
+    choice.onclick=()=>{
+      for(const previous of group.children)previous.classList.remove('phoenix-radio--checked');
+      choice.classList.add('phoenix-radio--checked');
+    };
+    group.append(choice);
+  }
+  return group;
+}
+function school(){
+  const container=make('div','phoenix-auto-complete-container');
+  const input=make('input','phoenix-input__input');
+  input.oninput=()=>{
+    const panel=make('div','phoenix-auto-complete__list');
+    const option=make('div','phoenix-auto-complete__item',input.value);
+    option.onclick=()=>{input.dataset.selected='true';dismiss();};
+    panel.append(option);
+    if(input.value)show(container,panel);
+  };
+  container.append(input);
+  return container;
+}
+function field(label,kind,required=false){
+  const row=make('div','form-item form-item--phoenix');
+  row.dataset.label=label;
+  const title=make('div','form-item__title');
+  if(required)title.append(make('a','form-item__required','*'));
+  title.append(make('label','form-item__text',label));
+  const control=make('div','form-item__control');
+  if(kind==='radio')control.append(radio());
+  else if(kind==='school')control.append(school());
+  else if(kind==='phone'){
+    const phone=make('div','phoenix-phone-input','+86');
+    const input=make('input','phoenix-input__input');
+    input.value='13800000000';
+    phone.append(input);
+    control.append(phone);
+  }else if(kind==='textarea')control.append(make('textarea','phoenix-textarea__realTextarea'));
+  else if(kind==='file'){
+    const input=make('input');
+    input.type='file';
+    control.append(input);
+  }else if(!kind)control.append(make('input','phoenix-input__input'));
+  else control.append(selectOf(kind));
+  row.append(title,control);
+  return row;
+}
+function section(title,definitions,{repeat=false,ongoing=false}={}){
+  const block=make('section');
+  block.dataset.section=title;
+  const heading=make('div','',title);
+  heading.id='heading-'+document.querySelector('#application').children.length;
+  const body=make('div');
+  const add=make('div','','添加'+title);
+  add.id=heading.id+'_addButton';
+  function addRecord(){
+    const wrapper=make('div','ux-standard-form');
+    const record=make('div','form');
+    record.id=heading.id+'_Recruitment_sample_'+body.querySelectorAll('.form').length;
+    const part=make('div','form-part-body');
+    part.append(...definitions.map(args=>field(...args)));
+    if(ongoing){
+      const toggle=make('div','phoenix-checkbox');
+      const input=make('input','phoenix-checkbox__input');
+      input.type='checkbox';
+      const label=make('span','phoenix-checkbox__text','至今');
+      label.onclick=()=>input.click();
+      input.onchange=()=>$(part,'[data-label="结束时间"] .phoenix-select').classList.toggle('phoenix-select--disabled',input.checked);
+      toggle.append(input,label);
+      part.append(toggle);
+    }
+    record.append(part);
+    wrapper.append(record);
+    body.insertBefore(wrapper,add.isConnected?add:null);
+  }
+  block.append(heading,body);
+  document.querySelector('#application').append(block);
+  addRecord();
+  if(repeat){body.append(add);add.onclick=()=>{adds++;addRecord();};}
+}
+const levels=['大专','本科','硕士研究生','博士研究生'];
+const skill=['入门','熟练','精通','母语'];
+const period=[['开始时间','month'],['结束时间','month']];
+section('投递意向',[['意向工作地点',['江苏省/苏州市/昆山市'],true]]);
+section('个人信息',[
+  ['姓名',null,true],['性别','radio',true],['出生日期','date'],['邮箱',null,true],['手机号码','phone',true],
+  ['最高学历',levels,true],['最高学位',['学士','硕士','博士'],true],['毕业时间','date',true],
+  ['生源地','area'],['英语等级',['四级','六级','雅思','托福'],true]
+]);
+section('教育经历',[['学校名称','school',true],['专业名称',null,true],...period,['学历',levels,true]],{repeat:true});
+section('实习经历',[['单位名称'],['职位名称'],...period,['实习内容','textarea']],{repeat:true,ongoing:true});
+section('在校职务',[['职务名称'],['职务描述','textarea'],...period],{repeat:true,ongoing:true});
+section('在校实践',[['实践名称'],['实践描述','textarea'],...period],{repeat:true,ongoing:true});
+section('获奖情况',[['获奖级别',['院校级','省区级','国家级']],['获奖项'],['获奖描述','textarea'],['获奖时间','date']],{repeat:true});
+section('语言能力',[['语言类型',['中文','英语','日语']],['掌握程度',skill],['听说',skill],['读写',skill]],{repeat:true});
+section('项目经历',[['项目名称'],['职务'],['项目描述','textarea'],['项目中职责','textarea'],['项目成果','textarea']],{repeat:true});
+section('附加信息',[['兴趣爱好','textarea']],{repeat:true});
+section('简历附件',[['简历附件','file']]);
+</script>

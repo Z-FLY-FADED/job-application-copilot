@@ -1,6 +1,6 @@
 {
   "name": "job-application-copilot",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "private": true,
   "type": "module",
   "description": "Local-first job application workspace and browser autofill extension",

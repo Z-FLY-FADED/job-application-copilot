@@ -6,7 +6,9 @@ function inputField([key,label,type='text'],value,onChange) {
   const wrap=document.createElement('label');wrap.className='input-field'+(type==='textarea'?' wide':'');
   const caption=document.createElement('span');caption.textContent=label;
   const input=document.createElement(type==='textarea'?'textarea':'input');
-  if(type!=='textarea')input.type=type;input.value=value||'';input.maxLength=12000;
+  if(type!=='textarea')input.type=type==='partial-date'?'text':type;
+  if(type==='partial-date')input.placeholder='YYYY-MM 或 YYYY-MM-DD';
+  input.value=value||'';input.maxLength=12000;
   input.addEventListener('input',()=>{onChange(input.value);changed();});wrap.append(caption,input);return wrap;
 }
 function render() {
@@ -16,7 +18,17 @@ function render() {
   for(const group of groups) {
     const section=document.createElement('section');section.id=group.key;section.className='card section';
     const head=document.createElement('div');head.className='section-head';
-    const h=document.createElement('h2');h.textContent=group.title;const note=document.createElement('p');note.className='muted section-note';note.textContent=group.key==='awards'?'保存奖项名称、时间与等次。时间可填 YYYY、YYYY-MM 或 YYYY-MM-DD，保留证书实际精度；填写网页时可选单条记录或全部奖项汇总。':'按常用顺序添加，填写网页时可为每个字段选择对应的经历；尚未结束的经历保留结束时间为空，并填写状态。';head.append(h,note);section.append(head);
+    const h=document.createElement('h2');h.textContent=group.title;head.append(h);
+    const instructions={
+      awards:'时间可填 YYYY、YYYY-MM 或 YYYY-MM-DD，保留证书实际精度。填写网页时可选单条记录或奖项汇总。',
+      experience:'正在实习或在职时，填写对应状态并留空结束时间。',
+      campusPractices:'正在进行的实践可填写状态为“进行中”，结束时间留空。',
+      languages:'按实际情况分别填写掌握程度、听说和读写。'
+    };
+    if(instructions[group.key]){
+      const note=document.createElement('p');note.className='muted section-note';note.textContent=instructions[group.key];head.append(note);
+    }
+    section.append(head);
     profile[group.key].forEach((record,i)=>{
       const block=document.createElement('div');block.className='record';
       const top=document.createElement('div');top.className='row between';const title=document.createElement('h3');title.textContent=`${group.title} ${i+1}`;
